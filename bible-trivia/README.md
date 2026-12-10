@@ -1,6 +1,6 @@
 # White Elephant Trivia
 
-A party game board built for a church holiday gift exchange. Teams pick tiles to earn points, and the board mixes Bible trivia with physical challenges and music.
+A party game board built for a holiday white elephant gift exchange. Teams pick tiles to earn points, and the board mixes Bible trivia with physical challenges and music.
 
 **Play:** [andrewylin.com/games/bible-trivia](https://andrewylin.com/games/bible-trivia)
 
