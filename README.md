@@ -4,8 +4,8 @@ Simple games to play in a group, built as single HTML files. No install, no buil
 
 | Game | What it is | Play |
 |---|---|---|
-| [Classroom Jeopardy](classroom-jeopardy/) | Jeopardy-style quiz board with player scoring and five question sets | [andrewylin.com/games/classroom-jeopardy](https://andrewylin.com/games/classroom-jeopardy) |
-| [White Elephant Trivia](bible-trivia/) | Holiday party board mixing Bible trivia, strength challenges, and name-that-song | [andrewylin.com/games/bible-trivia](https://andrewylin.com/games/bible-trivia) |
+| [Classroom Jeopardy](classroom-jeopardy/) | Jeopardy-style quiz board with player scoring and ten question sets | [andrewylin.com/games/classroom-jeopardy](https://andrewylin.com/games/classroom-jeopardy) |
+| [White Elephant Trivia](bible-trivia/) | Holiday party board with ten sets of Bible trivia, strength challenges, and name-that-song | [andrewylin.com/games/bible-trivia](https://andrewylin.com/games/bible-trivia) |
 
 ## Run locally
 
