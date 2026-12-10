@@ -7,7 +7,7 @@ A Jeopardy-style quiz board for a classroom or any group. Put it on a projector,
 ## Features
 
 - Four categories (Pop Culture, Common Idioms, Fast Math, American History) with clues worth 100 to 500 points
-- Five question sets, picked from the menu in the top right
+- Ten question sets, picked from the menu in the top right
 - Add players or teams, then mark each answer correct (+points) or wrong (minus points); manual +/- 100 adjustments on each score
 - 15-second countdown timer on Fast Math clues
 - Put a tile back, or use it up when it has been played

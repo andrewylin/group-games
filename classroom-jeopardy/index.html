@@ -29,6 +29,8 @@
   .tile:hover { transform: scale(1.04); }
   .tile.used { background: rgba(0,0,0,.3); border-color: transparent; color: transparent; text-shadow:none; cursor:default; pointer-events:none; }
   .footer { text-align:center; padding-bottom:20px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .credit { text-align:center; padding:0 12px 24px; font-size:.9rem; opacity:.85; }
+  .credit a { color: var(--gold); }
   .overlay { position:fixed; inset:0; background: rgba(0,0,0,.8); display:none; align-items:center; justify-content:center; padding:14px; z-index:10; }
   .overlay.show { display:flex; }
   .card { background: var(--tile); color:var(--cream); border-radius:16px; max-width:820px; width:100%; max-height:94vh; overflow:auto; padding:22px 26px; text-align:center; border:6px solid var(--gold); }
@@ -51,20 +53,22 @@
 <body>
 <div class="topbar">
   <h1>🏫 Classroom Jeopardy 🏫</h1>
-  <div class="version"><select id="versionSel" aria-label="Game version"></select></div>
+  <div class="version"><select id="versionSel" aria-label="Question set"></select></div>
 </div>
 
 <div class="players" id="players"></div>
 <div class="players adder">
-  <input id="newName" placeholder="Add a player or team" maxlength="24">
+  <input id="newName" placeholder="Add player or team" maxlength="24">
   <button class="btn" id="addBtn">Add</button>
 </div>
 
 <div class="board" id="board"></div>
 <div class="footer">
-  <button class="btn ghost" id="resetBtn">Reset this version's tiles</button>
+  <button class="btn ghost" id="resetBtn">Reset this set's tiles</button>
   <button class="btn ghost" id="scoresBtn">Reset scores</button>
 </div>
+
+<p class="credit">Made by <a href="https://andrewylin.com" target="_blank" rel="noopener">Andrew Lin</a> · <a href="https://github.com/andrewylin/group-games/tree/main/classroom-jeopardy" target="_blank" rel="noopener">Source on GitHub</a></p>
 
 <div class="overlay" id="overlay"><div class="card" id="card"></div></div>
 
@@ -188,6 +192,116 @@ const VERSIONS = [
       ["What mid-1800s event drew thousands of people to California looking for gold?", "The California Gold Rush"],
       ["Who was the first African American president of the United States?", "Barack Obama"],
       ["Which 1776 pamphlet by Thomas Paine urged American independence?", "Common Sense"] ]
+  ]},
+  { name:'Set 6', data:[
+    [ ["What is the name of the snowman in 'Frozen'?", "Olaf"],
+      ["In the 'Despicable Me' movies, what are Gru's small yellow helpers called?", "Minions"],
+      ["In 'Finding Nemo', what kind of fish is Nemo?", "A clownfish"],
+      ["Which superhero carries a round shield with a star in the middle?", "Captain America"],
+      ["Which K-pop group released the hit song 'Dynamite' in 2020?", "BTS"] ],
+    [ ["Complete the idiom: The early bird catches the ____.", "Worm"],
+      ["What does 'on cloud nine' mean?", "Extremely happy"],
+      ["What does 'get cold feet' mean?", "To get nervous about doing something you planned"],
+      ["What does 'face the music' mean?", "To accept the consequences of your actions"],
+      ["What does 'a blessing in disguise' mean?", "Something that seems bad at first but turns out to be good"] ],
+    [ ["6 x 7", "42"],
+      ["72 ÷ 8", "9"],
+      ["What is 25% of 120?", "30"],
+      ["14 x 6", "84"],
+      ["17 squared", "289"] ],
+    [ ["Which holiday celebrates American independence on July 4th?", "Independence Day"],
+      ["What statue, a gift from France, stands in New York Harbor?", "The Statue of Liberty"],
+      ["What 1773 protest saw colonists dump British tea into the harbor?", "The Boston Tea Party"],
+      ["Who was the main author of the Declaration of Independence?", "Thomas Jefferson"],
+      ["Which two explorers led an expedition from St. Louis to the Pacific starting in 1804?", "Lewis and Clark"] ]
+  ]},
+  { name:'Set 7', data:[
+    [ ["What kind of animal is Scooby-Doo?", "A dog (a Great Dane)"],
+      ["Which Pixar movie is about a trash-compacting robot left alone on Earth?", "WALL-E"],
+      ["In 'Encanto', which family member do 'we not talk about'?", "Bruno"],
+      ["What is the name of Harry Potter's snowy owl?", "Hedwig"],
+      ["Which singer performed the Super Bowl halftime show in February 2023?", "Rihanna"] ],
+    [ ["Complete the idiom: Don't cry over spilled ____.", "Milk"],
+      ["What does 'hit the hay' mean?", "To go to bed"],
+      ["What does 'in hot water' mean?", "In trouble"],
+      ["What does 'a dime a dozen' mean?", "Very common and not worth much"],
+      ["What does 'the ball is in your court' mean?", "It is your turn to make a decision or take action"] ],
+    [ ["9 x 9", "81"],
+      ["150 − 68", "82"],
+      ["What is 40% of 50?", "20"],
+      ["24 x 5", "120"],
+      ["What is the square root of 225?", "15"] ],
+    [ ["Which November holiday traces back to a 1621 harvest feast shared by the Pilgrims and the Wampanoag?", "Thanksgiving"],
+      ["Which South Dakota mountain has the faces of four presidents carved into it?", "Mount Rushmore"],
+      ["Which brothers made the first powered airplane flight in 1903?", "The Wright brothers"],
+      ["Which state, admitted in August 1959, was the most recent to join the United States?", "Hawaii"],
+      ["Who was the first woman to serve on the U.S. Supreme Court?", "Sandra Day O'Connor"] ]
+  ]},
+  { name:'Set 8', data:[
+    [ ["What color is Shrek?", "Green"],
+      ["Which Marvel hero's real name is Tony Stark?", "Iron Man"],
+      ["Which online platform lets players create and play games like 'Adopt Me!'?", "Roblox"],
+      ["In 'Moana', what is the name of the demigod voiced by Dwayne Johnson?", "Maui"],
+      ["Which band from Liverpool sang 'Hey Jude' and 'Let It Be'?", "The Beatles"] ],
+    [ ["Complete the idiom: When pigs ____.", "Fly (it means never)"],
+      ["What does 'all ears' mean?", "Listening carefully"],
+      ["What does 'see eye to eye' mean?", "To agree"],
+      ["What does 'go the extra mile' mean?", "To do more than what is expected"],
+      ["What does 'jump on the bandwagon' mean?", "To join something because it is popular"] ],
+    [ ["7 x 9", "63"],
+      ["96 ÷ 12", "8"],
+      ["What is 75% of 40?", "30"],
+      ["19 x 4", "76"],
+      ["3 to the 4th power", "81"] ],
+    [ ["What two colors are the stripes on the U.S. flag?", "Red and white"],
+      ["Who was the first person to walk on the Moon?", "Neil Armstrong"],
+      ["Who made a famous midnight ride in 1775 to warn that British troops were coming?", "Paul Revere"],
+      ["Who was president during the September 11, 2001 attacks?", "George W. Bush"],
+      ["What is the name for the forced removal of the Cherokee and other nations from their lands in the 1830s?", "The Trail of Tears"] ]
+  ]},
+  { name:'Set 9', data:[
+    [ ["In 'Frozen', what is the name of Elsa's sister?", "Anna"],
+      ["What is the name of McDonald's red-haired clown mascot?", "Ronald McDonald"],
+      ["Which movie franchise features cars that turn into giant robots?", "Transformers"],
+      ["Who is the headmaster of Hogwarts for most of the Harry Potter series?", "Albus Dumbledore"],
+      ["Which Disney Channel movie series is set at East High, home of the Wildcats?", "High School Musical"] ],
+    [ ["Complete the idiom: Every cloud has a silver ____.", "Lining"],
+      ["What does 'butterflies in your stomach' mean?", "Feeling nervous"],
+      ["What does 'on thin ice' mean?", "In a risky situation, close to getting in trouble"],
+      ["What does 'when in Rome, do as the Romans do' mean?", "Follow the customs of the place you are in"],
+      ["What does 'a penny for your thoughts' mean?", "A way of asking what someone is thinking"] ],
+    [ ["11 x 11", "121"],
+      ["200 − 85", "115"],
+      ["What is 60% of 70?", "42"],
+      ["22 x 4", "88"],
+      ["12 squared minus 44", "100"] ],
+    [ ["What is the national bird of the United States?", "The bald eagle"],
+      ["Which famous cracked bell is on display in Philadelphia?", "The Liberty Bell"],
+      ["Which inventor is famous for developing a practical light bulb in 1879?", "Thomas Edison"],
+      ["Which 1867 deal with Russia added a huge northern territory to the United States?", "The Alaska Purchase"],
+      ["Which 1848 meeting in New York is known as the start of the organized women's rights movement?", "The Seneca Falls Convention"] ]
+  ]},
+  { name:'Set 10', data:[
+    [ ["What is the name of Mickey Mouse's girlfriend?", "Minnie Mouse"],
+      ["Which superhero is known as the Dark Knight?", "Batman"],
+      ["In Pixar's 'Inside Out', which emotion is blue?", "Sadness"],
+      ["In which game do crewmates complete tasks on a spaceship while trying to find the impostor?", "Among Us"],
+      ["Which singer released the hits 'Drivers License' and 'Vampire'?", "Olivia Rodrigo"] ],
+    [ ["Complete the idiom: Two heads are better than ____.", "One"],
+      ["What does 'zip your lip' mean?", "Stay quiet"],
+      ["What does 'get the ball rolling' mean?", "To start something"],
+      ["What does 'the best of both worlds' mean?", "Enjoying the benefits of two different things at once"],
+      ["What does 'add insult to injury' mean?", "To make a bad situation even worse"] ],
+    [ ["3 x 15", "45"],
+      ["64 ÷ 4", "16"],
+      ["What is 5% of 400?", "20"],
+      ["13 x 8", "104"],
+      ["2 to the 8th power", "256"] ],
+    [ ["How many original colonies formed the United States?", "13"],
+      ["Which canal, opened in 1914, connects the Atlantic and Pacific Oceans through Central America?", "The Panama Canal"],
+      ["What was the name of FDR's set of programs that created jobs during the Great Depression?", "The New Deal"],
+      ["Who was the first president to live in the White House?", "John Adams"],
+      ["Which 1957 Soviet satellite launch started the Space Race?", "Sputnik"] ]
   ]}
 ];
 // ====================================

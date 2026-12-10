@@ -24,6 +24,8 @@
   .tile:hover { transform: scale(1.04); }
   .tile.used { background: rgba(0,0,0,.3); border-color: transparent; color: transparent; cursor:default; pointer-events:none; }
   .footer { text-align:center; padding-bottom:20px; }
+  .credit { text-align:center; padding:0 12px 24px; font-size:.9rem; opacity:.85; }
+  .credit a { color: var(--gold); }
   .overlay { position:fixed; inset:0; background: rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; padding:14px; z-index:10; }
   .overlay.show { display:flex; }
   .card { background: var(--cream); color:#222; border-radius:16px; max-width:760px; width:100%; max-height:92vh; overflow:auto; padding:22px 26px; text-align:center; border:6px solid var(--gold); }
@@ -44,11 +46,12 @@
 <body>
 <div class="topbar">
   <h1>🎁 White Elephant Trivia 🎁</h1>
-  <div class="version"><select id="versionSel" aria-label="Game version"></select></div>
+  <div class="version"><select id="versionSel" aria-label="Question set"></select></div>
 </div>
 
 <div class="board" id="board"></div>
-<div class="footer"><button class="btn ghost" id="resetBtn">Reset this version</button></div>
+<div class="footer"><button class="btn ghost" id="resetBtn">Reset this set</button></div>
+<p class="credit">Made by <a href="https://andrewylin.com" target="_blank" rel="noopener">Andrew Lin</a> · <a href="https://github.com/andrewylin/group-games/tree/main/bible-trivia" target="_blank" rel="noopener">Source on GitHub</a></p>
 
 <div class="overlay" id="overlay"><div class="card" id="card"></div></div>
 
@@ -57,7 +60,7 @@
 const SONG_ITEMS = [{ pts:100 }, { pts:200 }, { pts:300 }, { pts:400 }, { pts:500 }];
 
 const VERSIONS = [
-  { name:'Version 1', cats:[
+  { name:'Set 1', group:'Exodus focus', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
       { pts:100, answer:'Genesis',  blurb:'The very first book of the Bible. It starts with creation and ends with Joseph in Egypt.' },
       { pts:200, answer:'Daniel',   blurb:'A young exile in Babylon survives a night in a den of lions.' },
@@ -82,7 +85,7 @@ const VERSIONS = [
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
-  { name:'Version 2', cats:[
+  { name:'Set 2', group:'Exodus focus', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
       { pts:100, answer:'Matthew',      blurb:'The first book of the New Testament. It opens with a genealogy of Jesus and includes the Sermon on the Mount.' },
       { pts:200, answer:'Jonah',        blurb:'A prophet runs from God, gets swallowed by a great fish, then reluctantly preaches to Nineveh.' },
@@ -107,7 +110,7 @@ const VERSIONS = [
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
-  { name:'Version 3', cats:[
+  { name:'Set 3', group:'Exodus focus', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
       { pts:100, answer:'Joshua',       blurb:'Israel crosses the Jordan and the walls of Jericho fall.' },
       { pts:200, answer:'Acts',         blurb:'The sequel to Luke. It covers Pentecost and the spread of the church through Peter and Paul.' },
@@ -130,6 +133,181 @@ const VERSIONS = [
       { pts:500, title:'Arm Wrestle Gauntlet', desc:'Beat two opponents in a row.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
+  ]},
+
+  { name:'Set 4', group:'General Bible', cats:[
+    { id:'books', name:'Books of the Bible', icon:'📖', items:[
+      { pts:100, answer:'Exodus', blurb:'Moses leads Israel out of slavery in Egypt, and God gives the Ten Commandments at Mount Sinai.' },
+      { pts:200, answer:'Ruth', blurb:'A Moabite widow stays loyal to her mother-in-law Naomi and later marries Boaz. She becomes the great-grandmother of King David.' },
+      { pts:300, answer:'Proverbs', blurb:'A collection of short sayings on wisdom, mostly credited to King Solomon. It says the fear of the Lord is the beginning of knowledge.' },
+      { pts:400, answer:'Hosea', blurb:'God tells a prophet to marry an unfaithful wife, Gomer, as a picture of His love for unfaithful Israel.' },
+      { pts:500, answer:'Zephaniah', blurb:'A prophet in the days of King Josiah warns of the coming day of the Lord, and near the end describes God rejoicing over His people with singing.' }
+    ]},
+    { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
+      { pts:100, emoji:'🍎🐍👫🌳', answer:'Adam and Eve eat the forbidden fruit' },
+      { pts:200, emoji:'🚢🐘🦒🌧️🌈', answer:'Noah\'s ark and the flood' },
+      { pts:300, emoji:'🧱🗼🗣️❓', answer:'The Tower of Babel' },
+      { pts:400, emoji:'👦🧥🌈😠🕳️', answer:'Joseph\'s colorful coat and his jealous brothers throwing him in a pit' },
+      { pts:500, emoji:'😴🪨🪜👼', answer:'Jacob\'s dream of a ladder to heaven' }
+    ]},
+    { id:'strength', name:'Strength', icon:'💪', items:[
+      { pts:100, title:'Balance Test', desc:'Stand on one foot with your eyes closed. Beat 20 seconds to score.', timer:'up' },
+      { pts:200, title:'High Knees', desc:'Most high knees in 20 seconds. 30 or more to score.', timer:20 },
+      { pts:300, title:'Wall Sit', desc:'Back against the wall, knees at 90 degrees. Beat 60 seconds to score.', timer:'up' },
+      { pts:400, title:'Pushup Ladder', desc:'Do 1 pushup, then 2, then 3, then 4, then 5 (15 total) before time runs out.', timer:60 },
+      { pts:500, title:'Thumb Wrestle', desc:'Best of three against an opponent the host picks.', timer:null }
+    ]},
+    { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
+  ]},
+
+  { name:'Set 5', group:'General Bible', cats:[
+    { id:'books', name:'Books of the Bible', icon:'📖', items:[
+      { pts:100, answer:'Psalms', blurb:'The Bible\'s songbook, with 150 songs and prayers. Many are credited to David, including "The Lord is my shepherd."' },
+      { pts:200, answer:'Mark', blurb:'The shortest of the four Gospels. It moves fast and often uses the word "immediately."' },
+      { pts:300, answer:'Judges', blurb:'Israel cycles between sin and rescue by leaders such as Deborah, Gideon, and Samson.' },
+      { pts:400, answer:'Galatians', blurb:'Paul writes to churches in Galatia that people are made right with God by faith, and lists the fruit of the Spirit.' },
+      { pts:500, answer:'Haggai', blurb:'A short prophecy urging the returned exiles to stop neglecting God\'s house and finish rebuilding the temple.' }
+    ]},
+    { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
+      { pts:100, emoji:'👦🪨🎯😵', answer:'David defeats Goliath with a sling and a stone' },
+      { pts:200, emoji:'🙏🦁🕳️😇', answer:'Daniel in the lions\' den' },
+      { pts:300, emoji:'🌊🐋🤢🏖️', answer:'Jonah is swallowed by a great fish' },
+      { pts:400, emoji:'🙅‍♂️🗿🔥🔥🔥', answer:'Shadrach, Meshach, and Abednego in the fiery furnace' },
+      { pts:500, emoji:'👑🍷✋🧱😱', answer:'The handwriting on the wall at Belshazzar\'s feast' }
+    ]},
+    { id:'strength', name:'Strength', icon:'💪', items:[
+      { pts:100, title:'Toe Touch Hold', desc:'Touch your toes with straight legs and hold. Beat 30 seconds to score.', timer:'up' },
+      { pts:200, title:'Squat Sprint', desc:'Most squats in 30 seconds. 20 or more to score.', timer:30 },
+      { pts:300, title:'Side Plank', desc:'Hold a side plank. Beat 30 seconds to score.', timer:'up' },
+      { pts:400, title:'Gift Tower', desc:'Stack wrapped gifts into a tower at least 5 high before time runs out. It has to stand for 3 seconds.', timer:45 },
+      { pts:500, title:'Arm Wrestle', desc:'Best of three against the strongest volunteer in the room.', timer:null }
+    ]},
+    { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
+  ]},
+
+  { name:'Set 6', group:'General Bible', cats:[
+    { id:'books', name:'Books of the Bible', icon:'📖', items:[
+      { pts:100, answer:'Luke', blurb:'A Gospel traditionally credited to a doctor. It has the most detailed Christmas story, including the shepherds and the manger.' },
+      { pts:200, answer:'Job', blurb:'A righteous man loses his wealth, children, and health, argues with his friends, and then hears God speak from a whirlwind.' },
+      { pts:300, answer:'Isaiah', blurb:'A major prophet who saw the Lord on a throne and foretold a child called "Wonderful Counselor, Mighty God."' },
+      { pts:400, answer:'Colossians', blurb:'Paul writes from prison to a church he had never visited, saying Christ is the image of the invisible God.' },
+      { pts:500, answer:'Nahum', blurb:'A prophet announces the fall of Nineveh, about a century after the city repented at Jonah\'s preaching.' }
+    ]},
+    { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
+      { pts:100, emoji:'👶🌟🐑🐄', answer:'Jesus is born in a manger in Bethlehem' },
+      { pts:200, emoji:'⛈️🛶🚶‍♂️🌊', answer:'Jesus walks on water' },
+      { pts:300, emoji:'🧺🍞🍞🐟🐟👥👥', answer:'Jesus feeds the 5,000' },
+      { pts:400, emoji:'💒💧➡️🍷', answer:'Jesus turns water into wine at the wedding in Cana' },
+      { pts:500, emoji:'🌳🧗‍♂️💰👀', answer:'Zacchaeus the tax collector climbs a tree to see Jesus' }
+    ]},
+    { id:'strength', name:'Strength', icon:'💪', items:[
+      { pts:100, title:'Calf Raises', desc:'Most calf raises in 30 seconds. 30 or more to score.', timer:30 },
+      { pts:200, title:'Plank Hold', desc:'Hold a plank. Beat 45 seconds to score.', timer:'up' },
+      { pts:300, title:'Mountain Climbers', desc:'Most mountain climbers in 30 seconds. 40 or more to score.', timer:30 },
+      { pts:400, title:'Chair Pose', desc:'Hold a squat with arms straight overhead, like sitting in an invisible chair. Beat 45 seconds to score.', timer:'up' },
+      { pts:500, title:'Tug of War', desc:'Grab a partner and challenge another pair with a towel or scarf. Win to score.', timer:null }
+    ]},
+    { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
+  ]},
+
+  { name:'Set 7', group:'General Bible', cats:[
+    { id:'books', name:'Books of the Bible', icon:'📖', items:[
+      { pts:100, answer:'John', blurb:'The Gospel that begins "In the beginning was the Word" and contains John 3:16.' },
+      { pts:200, answer:'Numbers', blurb:'Named for the census of Israel. It covers 40 years of wandering in the wilderness, including Balaam\'s talking donkey.' },
+      { pts:300, answer:'Romans', blurb:'Paul\'s longest letter, sent to believers in the capital of the empire. It says all have sinned and fall short of the glory of God.' },
+      { pts:400, answer:'Ezekiel', blurb:'A prophet in exile in Babylon sees a vision of a valley of dry bones coming back to life.' },
+      { pts:500, answer:'Zechariah', blurb:'A prophet who foretold a king coming to Jerusalem, humble and riding on a donkey.' }
+    ]},
+    { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
+      { pts:100, emoji:'🎺🎺🧱💥', answer:'The walls of Jericho fall' },
+      { pts:200, emoji:'💪💇‍♂️✂️😵', answer:'Samson loses his strength when Delilah has his hair cut' },
+      { pts:300, emoji:'🐑🔍➡️🎉', answer:'The parable of the lost sheep' },
+      { pts:400, emoji:'👦💰🐷🏃‍♂️🤗', answer:'The parable of the prodigal son' },
+      { pts:500, emoji:'🤕🛣️🚶🚶🫴', answer:'The parable of the good Samaritan' }
+    ]},
+    { id:'strength', name:'Strength', icon:'💪', items:[
+      { pts:100, title:'Arm Circles', desc:'Hold your arms straight out to the sides and make small circles without dropping them.', timer:60 },
+      { pts:200, title:'Star Jumps', desc:'Most star jumps in 30 seconds. 20 or more to score.', timer:30 },
+      { pts:300, title:'Squat Hold', desc:'Hold a deep squat, thighs parallel to the floor. Beat 45 seconds to score.', timer:'up' },
+      { pts:400, title:'Pushup Challenge', desc:'Most pushups in 45 seconds. 20 or more to score.', timer:45 },
+      { pts:500, title:'Lefty Arm Wrestle', desc:'Arm wrestle using your non-dominant hand. Win to score.', timer:null }
+    ]},
+    { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
+  ]},
+
+  { name:'Set 8', group:'General Bible', cats:[
+    { id:'books', name:'Books of the Bible', icon:'📖', items:[
+      { pts:100, answer:'James', blurb:'A practical letter that says faith without works is dead and warns about the power of the tongue.' },
+      { pts:200, answer:'Jeremiah', blurb:'The "weeping prophet," called as a young man. He wrote that God has plans to give His people a hope and a future.' },
+      { pts:300, answer:'Ezra', blurb:'A priest and scribe leads a group of exiles from Babylon back to Jerusalem and teaches them God\'s law.' },
+      { pts:400, answer:'Micah', blurb:'A prophet who foretold that the ruler of Israel would come from Bethlehem, and asked what the Lord requires of you.' },
+      { pts:500, answer:'Leviticus', blurb:'The book of priestly laws and offerings. It contains the command to love your neighbor as yourself.' }
+    ]},
+    { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
+      { pts:100, emoji:'🪨🔄🕳️😇☀️', answer:'The empty tomb on Easter morning' },
+      { pts:200, emoji:'🙅‍♂️🙅‍♂️🙅‍♂️🐓😢', answer:'Peter denies Jesus three times before the rooster crows' },
+      { pts:300, emoji:'🛣️💡😵‍💫👀', answer:'Saul is blinded by a light on the road to Damascus' },
+      { pts:400, emoji:'🌬️🔥🗣️🌍', answer:'Pentecost: wind, tongues of fire, and speaking in other languages' },
+      { pts:500, emoji:'⛓️🙏🎶🌍💥🚪', answer:'Paul and Silas sing in prison and an earthquake opens the doors' }
+    ]},
+    { id:'strength', name:'Strength', icon:'💪', items:[
+      { pts:100, title:'Hop Challenge', desc:'Hop on one foot without switching feet until time runs out.', timer:30 },
+      { pts:200, title:'Sit-up Sprint', desc:'Most sit-ups in 30 seconds. 15 or more to score.', timer:30 },
+      { pts:300, title:'Hollow Hold', desc:'Lie on your back and lift your shoulders and legs a few inches off the floor. Beat 30 seconds to score.', timer:'up' },
+      { pts:400, title:'Gift Raise', desc:'Hold two wrapped gifts straight out to your sides at shoulder height until time runs out.', timer:30 },
+      { pts:500, title:'Plank Face-off', desc:'Two players plank side by side. The last one still holding scores.', timer:'up' }
+    ]},
+    { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
+  ]},
+
+  { name:'Set 9', group:'General Bible', cats:[
+    { id:'books', name:'Books of the Bible', icon:'📖', items:[
+      { pts:100, answer:'Amos', blurb:'A shepherd and fig farmer from Tekoa who called for justice to roll on like a river.' },
+      { pts:200, answer:'Hebrews', blurb:'A letter of unknown authorship with a "hall of faith" chapter. It says faith is confidence in what we hope for.' },
+      { pts:300, answer:'Ephesians', blurb:'Paul describes the armor of God, including the belt of truth and the shield of faith.' },
+      { pts:400, answer:'Titus', blurb:'Paul writes to a coworker he left on the island of Crete to appoint elders in every town.' },
+      { pts:500, answer:'Deuteronomy', blurb:'Moses\' farewell speeches before Israel enters the promised land. It contains "Hear, O Israel" and repeats the Ten Commandments.' }
+    ]},
+    { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
+      { pts:100, emoji:'👴👵👶😂', answer:'Abraham and Sarah have a son, Isaac, in their old age' },
+      { pts:200, emoji:'🔥🏙️🏃‍♀️👀🧂', answer:'Lot\'s wife looks back and becomes a pillar of salt' },
+      { pts:300, emoji:'🏹😩🥣➡️📜', answer:'Esau trades his birthright for a bowl of stew' },
+      { pts:400, emoji:'👩👵🌾❤️', answer:'Ruth stays with Naomi and gathers grain in Boaz\'s field' },
+      { pts:500, emoji:'🐑🧶💧☀️', answer:'Gideon tests God with a fleece' }
+    ]},
+    { id:'strength', name:'Strength', icon:'💪', items:[
+      { pts:100, title:'Jumping Jacks', desc:'Most jumping jacks in 20 seconds. 25 or more to score.', timer:20 },
+      { pts:200, title:'Wall Sit', desc:'Back against the wall, knees at 90 degrees. Beat 45 seconds to score.', timer:'up' },
+      { pts:300, title:'Burpee Challenge', desc:'Most burpees in 45 seconds. 12 or more to score.', timer:45 },
+      { pts:400, title:'Lunge Hold', desc:'Hold a deep lunge with the back knee just off the floor. Beat 30 seconds to score.', timer:'up' },
+      { pts:500, title:'Pushup Face-off', desc:'Two players do pushups side by side. Whoever does more before time runs out scores.', timer:60 }
+    ]},
+    { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
+  ]},
+
+  { name:'Set 10', group:'General Bible', cats:[
+    { id:'books', name:'Books of the Bible', icon:'📖', items:[
+      { pts:100, answer:'Jude', blurb:'A one-chapter letter, the second to last book of the Bible, written by a brother of James.' },
+      { pts:200, answer:'1 Samuel', blurb:'Hannah prays for a son, the boy hears God call his name at night, and Israel gets its first king, Saul.' },
+      { pts:300, answer:'Philippians', blurb:'A joyful letter Paul wrote from prison. It says "I can do all things through Christ who strengthens me."' },
+      { pts:400, answer:'Joel', blurb:'A prophet describes a locust plague and foretells God pouring out His Spirit on all people, quoted by Peter at Pentecost.' },
+      { pts:500, answer:'Song of Solomon', blurb:'A book of love poetry between a bride and her beloved. It is also called the Song of Songs.' }
+    ]},
+    { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
+      { pts:100, emoji:'🐑👦🫒👑', answer:'Samuel anoints young David as the future king' },
+      { pts:200, emoji:'👩👩👶⚔️🤔', answer:'King Solomon\'s wise judgment between two mothers' },
+      { pts:300, emoji:'⛰️🐂💧💧🔥', answer:'Elijah calls down fire on a water-soaked altar at Mount Carmel' },
+      { pts:400, emoji:'🫏🗣️👼🗡️', answer:'Balaam\'s talking donkey sees an angel' },
+      { pts:500, emoji:'👴🔥🐎🌪️', answer:'Elijah is taken up to heaven in a whirlwind with a chariot of fire' }
+    ]},
+    { id:'strength', name:'Strength', icon:'💪', items:[
+      { pts:100, title:'Squat Sprint', desc:'Most squats in 20 seconds. 15 or more to score.', timer:20 },
+      { pts:200, title:'Superman Hold', desc:'Lie face down and lift your arms and legs off the floor. Beat 30 seconds to score.', timer:'up' },
+      { pts:300, title:'Plank Shoulder Taps', desc:'From a pushup position, tap opposite shoulders. Most taps in 30 seconds. 30 or more to score.', timer:30 },
+      { pts:400, title:'Wall Sit Face-off', desc:'Two players wall sit side by side. The last one still sitting scores.', timer:'up' },
+      { pts:500, title:'Arm Wrestle Gauntlet', desc:'Beat three opponents in a row.', timer:null }
+    ]},
+    { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]}
 ];
 // ====================================
@@ -145,8 +323,13 @@ try {
 } catch(e) {}
 function save() { try { localStorage.setItem('weTrivia3', JSON.stringify(state)); } catch(e) {} }
 
-function scramble(word) {
-  const letters = word.toUpperCase().replace(/[^A-Z]/g, '').split('');
+// Scramble each word separately and keep numbers, so "1 Samuel" stays "1 ?????"
+function scramble(answer) {
+  return answer.toUpperCase().split(' ').map(w => /^\d+$/.test(w) ? w : scrambleWord(w)).join(' ');
+}
+
+function scrambleWord(word) {
+  const letters = word.replace(/[^A-Z]/g, '').split('');
   let out;
   do {
     out = letters.slice();
@@ -196,8 +379,8 @@ function openTile(cat, r) {
     body += '<div class="blurb hint" id="hint">' + item.blurb + '</div>';
     body += '<div class="answer" id="ans">' + item.answer + '</div>';
     buttons = '<button class="btn" id="hintBtn">Show hint</button><button class="btn" id="reveal">Reveal answer</button>';
-  } else if (cat.id === 'exodus') {
-    body += '<div class="emoji">' + item.emoji + '</div><div>What Exodus story is this?</div>';
+  } else if (cat.id === 'exodus' || cat.id === 'stories') {
+    body += '<div class="emoji">' + item.emoji + '</div><div>What ' + (cat.id === 'exodus' ? 'Exodus' : 'Bible') + ' story is this?</div>';
     body += '<div class="answer" id="ans">' + item.answer + '</div>';
     buttons = '<button class="btn" id="reveal">Reveal answer</button>';
   } else if (cat.id === 'strength') {
@@ -248,10 +431,16 @@ function closeModal() {
 }
 
 const sel = $('versionSel');
+const groups = {};
 VERSIONS.forEach((v, i) => {
+  if (!groups[v.group]) {
+    groups[v.group] = document.createElement('optgroup');
+    groups[v.group].label = v.group;
+    sel.appendChild(groups[v.group]);
+  }
   const o = document.createElement('option');
   o.value = i; o.textContent = v.name;
-  sel.appendChild(o);
+  groups[v.group].appendChild(o);
 });
 sel.value = state.version;
 sel.onchange = () => { state.version = +sel.value; save(); renderBoard(); };
