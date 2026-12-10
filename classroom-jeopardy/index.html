@@ -66,6 +66,7 @@
 <div class="footer">
   <button class="btn ghost" id="resetBtn">Reset this set's tiles</button>
   <button class="btn ghost" id="scoresBtn">Reset scores</button>
+  <button class="btn ghost" id="clearPlayersBtn">Remove all players/teams</button>
 </div>
 
 <p class="credit">Made by <a href="https://andrewylin.com" target="_blank" rel="noopener">Andrew Lin</a> · <a href="https://github.com/andrewylin/group-games/tree/main/classroom-jeopardy" target="_blank" rel="noopener">Source on GitHub</a></p>
@@ -455,6 +456,10 @@ $('resetBtn').onclick = () => {
 };
 $('scoresBtn').onclick = () => {
   if (confirm('Set every score back to 0?')) { state.players.forEach(p => p.score = 0); save(); renderPlayers(); }
+};
+$('clearPlayersBtn').onclick = () => {
+  if (!state.players.length) return;
+  if (confirm('Remove every player and team?')) { state.players = []; save(); renderPlayers(); }
 };
 $('overlay').addEventListener('click', e => { if (e.target === $('overlay')) closeModal(); });
 
