@@ -12,7 +12,7 @@ A Jeopardy-style quiz board for a classroom or any group. Put it on a projector,
 - 15-second countdown timer on Fast Math clues
 - Put a tile back, or use it up when it has been played
 - Board and scores are saved in the browser, so a refresh keeps the game going
-- Separate buttons to reset the current set's tiles or reset all scores
+- Separate buttons to reset the current set's tiles, reset all scores, or remove all players and teams
 
 ## How to play
 
