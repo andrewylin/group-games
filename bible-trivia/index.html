@@ -141,7 +141,7 @@ const VERSIONS = [
       { pts:200, answer:'Ruth', blurb:'A Moabite widow stays loyal to her mother-in-law Naomi and later marries Boaz. She becomes the great-grandmother of King David.' },
       { pts:300, answer:'Proverbs', blurb:'A collection of short sayings on wisdom, mostly credited to King Solomon. It says the fear of the Lord is the beginning of knowledge.' },
       { pts:400, answer:'Hosea', blurb:'God tells a prophet to marry an unfaithful wife, Gomer, as a picture of His love for unfaithful Israel.' },
-      { pts:500, answer:'Zephaniah', blurb:'A prophet in the days of King Josiah warns of the coming day of the Lord, then ends with God rejoicing over His people with singing.' }
+      { pts:500, answer:'Zephaniah', blurb:'A prophet in the days of King Josiah warns of the coming day of the Lord, and near the end describes God rejoicing over His people with singing.' }
     ]},
     { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
       { pts:100, emoji:'🍎🐍👫🌳', answer:'Adam and Eve eat the forbidden fruit' },
@@ -187,7 +187,7 @@ const VERSIONS = [
 
   { name:'Set 6', group:'General Bible', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'Luke', blurb:'A Gospel written by a doctor. It has the most detailed Christmas story, including the shepherds and the manger.' },
+      { pts:100, answer:'Luke', blurb:'A Gospel traditionally credited to a doctor. It has the most detailed Christmas story, including the shepherds and the manger.' },
       { pts:200, answer:'Job', blurb:'A righteous man loses his wealth, children, and health, argues with his friends, and then hears God speak from a whirlwind.' },
       { pts:300, answer:'Isaiah', blurb:'A major prophet who saw the Lord on a throne and foretold a child called "Wonderful Counselor, Mighty God."' },
       { pts:400, answer:'Colossians', blurb:'Paul writes from prison to a church he had never visited, saying Christ is the image of the invisible God.' },
@@ -323,8 +323,13 @@ try {
 } catch(e) {}
 function save() { try { localStorage.setItem('weTrivia3', JSON.stringify(state)); } catch(e) {} }
 
-function scramble(word) {
-  const letters = word.toUpperCase().replace(/[^A-Z]/g, '').split('');
+// Scramble each word separately and keep numbers, so "1 Samuel" stays "1 ?????"
+function scramble(answer) {
+  return answer.toUpperCase().split(' ').map(w => /^\d+$/.test(w) ? w : scrambleWord(w)).join(' ');
+}
+
+function scrambleWord(word) {
+  const letters = word.replace(/[^A-Z]/g, '').split('');
   let out;
   do {
     out = letters.slice();
