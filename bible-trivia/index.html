@@ -18,6 +18,7 @@
   .card button.btn.ghost { background:#e4dcc4; color:#333; }
   button.btn:hover { filter:brightness(1.1); }
   .board { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; max-width:1100px; margin:0 auto; padding:0 12px 20px; }
+  .col { display:grid; grid-template-rows: subgrid; grid-row: span 6; gap:8px; }
   .head { background: var(--red); border-radius:10px; padding:14px 6px; text-align:center; font-weight:bold; font-size:1.15rem; display:flex; flex-direction:column; justify-content:center; gap:4px; }
   .head .ic { font-size:1.8rem; }
   .tile { background:#1e56a0; border:3px solid #0d2f5c; border-radius:10px; color: var(--gold); font-size:2rem; font-weight:bold; padding:26px 4px; cursor:pointer; text-align:center; transition: transform .1s; }
@@ -40,7 +41,7 @@
   .answer.show { display:block; }
   .actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
   .timer { font-size:3.4rem; font-weight:bold; font-variant-numeric: tabular-nums; margin:10px 0; color: var(--green); }
-  @media (max-width: 700px) { .board { grid-template-columns: repeat(2, 1fr); } .tile { font-size:1.5rem; padding:18px 4px; } h1 { padding:0; font-size:1.5rem; margin-top:44px; } }
+  @media (max-width: 700px) { .board { grid-template-columns: repeat(2, 1fr); row-gap:8px; } .col:nth-child(n+3) { margin-top:16px; } .tile { font-size:1.5rem; padding:18px 4px; } h1 { padding:0; font-size:1.5rem; margin-top:44px; } }
 </style>
 </head>
 <body>
@@ -346,22 +347,24 @@ function cats() { return VERSIONS[state.version].cats; }
 function renderBoard() {
   const b = $('board');
   b.innerHTML = '';
+  // One column per category (header + 5 tiles), so tiles stay under their category when columns wrap
   cats().forEach(c => {
+    const col = document.createElement('div');
+    col.className = 'col';
     const h = document.createElement('div');
     h.className = 'head';
     h.innerHTML = '<span class="ic">' + c.icon + '</span><span>' + c.name + '</span>';
-    b.appendChild(h);
-  });
-  for (let r = 0; r < 5; r++) {
-    cats().forEach(c => {
+    col.appendChild(h);
+    for (let r = 0; r < 5; r++) {
       const key = 'v' + state.version + '-' + c.id + '-' + r;
       const t = document.createElement('div');
       t.className = 'tile' + (state.used[key] ? ' used' : '');
       t.textContent = c.items[r].pts;
       t.onclick = () => openTile(c, r);
-      b.appendChild(t);
-    });
-  }
+      col.appendChild(t);
+    }
+    b.appendChild(col);
+  });
 }
 
 function fmt(s) { const m = Math.floor(s / 60), x = s % 60; return m + ':' + String(x).padStart(2, '0'); }
