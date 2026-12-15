@@ -17,11 +17,11 @@
   button.btn.ghost { background: rgba(255,255,255,.15); color: var(--cream); }
   .card button.btn.ghost { background:#e4dcc4; color:#333; }
   button.btn:hover { filter:brightness(1.1); }
-  .board { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; max-width:1100px; margin:0 auto; padding:0 12px 20px; }
+  .board { display:grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap:8px; max-width:1100px; margin:0 auto; padding:0 12px 20px; }
   .col { display:grid; grid-template-rows: subgrid; grid-row: span 6; gap:8px; }
   .head { background: var(--red); border-radius:10px; padding:14px 6px; text-align:center; font-weight:bold; font-size:1.15rem; display:flex; flex-direction:column; justify-content:center; gap:4px; }
   .head .ic { font-size:1.8rem; }
-  .tile { background:#1e56a0; border:3px solid #0d2f5c; border-radius:10px; color: var(--gold); font-size:2rem; font-weight:bold; padding:26px 4px; cursor:pointer; text-align:center; transition: transform .1s; }
+  .tile { background:#1e56a0; border:3px solid #0d2f5c; border-radius:10px; color: var(--gold); font-size:2rem; font-weight:bold; padding:26px 4px; cursor:pointer; text-align:center; min-height:84px; transition: transform .1s; }
   .tile:hover { transform: scale(1.04); }
   .tile.used { background: rgba(0,0,0,.3); border-color: transparent; color: transparent; cursor:default; pointer-events:none; }
   .footer { text-align:center; padding-bottom:20px; }
@@ -31,17 +31,17 @@
   .overlay.show { display:flex; }
   .card { background: var(--cream); color:#222; border-radius:16px; max-width:760px; width:100%; max-height:92vh; overflow:auto; padding:22px 26px; text-align:center; border:6px solid var(--gold); }
   .card .cat { color: var(--red); font-weight:bold; text-transform:uppercase; letter-spacing:2px; font-size:.9rem; }
-  .card .pts { font-size:1.4rem; font-weight:bold; margin:2px 0 10px; }
   .card .blurb { font-size:1.35rem; margin:10px 0; }
   .hint { display:none; }
   .hint.show { display:block; }
   .scramble { font-size:2.6rem; letter-spacing:.35em; font-weight:bold; color: var(--green); margin:14px 0; word-break:break-word; }
+  .bigq { font-size:2.6rem; font-weight:bold; color: var(--green); margin:14px 0; }
   .emoji { font-size:4rem; margin:14px 0; line-height:1.3; }
   .answer { display:none; font-size:1.8rem; font-weight:bold; color: var(--red); margin:12px 0; }
   .answer.show { display:block; }
   .actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
   .timer { font-size:3.4rem; font-weight:bold; font-variant-numeric: tabular-nums; margin:10px 0; color: var(--green); }
-  @media (max-width: 700px) { .board { grid-template-columns: repeat(2, 1fr); row-gap:8px; } .col:nth-child(n+3) { margin-top:16px; } .tile { font-size:1.5rem; padding:18px 4px; } h1 { padding:0; font-size:1.5rem; margin-top:44px; } }
+  @media (max-width: 700px) { .board { grid-template-columns: repeat(2, 1fr); row-gap:8px; } .col:nth-child(n+3) { margin-top:16px; } .tile { min-height:64px; } h1 { padding:0; font-size:1.5rem; margin-top:44px; } }
 </style>
 </head>
 <body>
@@ -58,258 +58,589 @@
 
 <script>
 // ===== EDIT YOUR QUESTIONS HERE =====
-const SONG_ITEMS = [{ pts:100 }, { pts:200 }, { pts:300 }, { pts:400 }, { pts:500 }];
+const SONG_ITEMS = Array(5).fill({});
+
+// Non-DC sets: five question categories with medium and hard questions
+function nonDC(n, pop, songs, exodus, math, physical) {
+  return { name:'Set ' + n, group:'Non-DC', cats:[
+    { id:'pop',      type:'qa',       name:'Pop Culture',         icon:'🎬', items: pop },
+    { id:'songclue', type:'qa',       name:'Name That Song',      icon:'🎵', items: songs, prompt:'Name the song.' },
+    { id:'exodusq',  type:'qa',       name:'Tough Exodus Trivia', icon:'🔥', items: exodus },
+    { id:'math',     type:'qa',       name:'Fast Math',           icon:'🧮', items: math, timer:15, big:true, prompt:'Answer in 15 seconds, no paper.' },
+    { id:'physical', type:'strength', name:'Physical Challenges', icon:'🏃', items: physical }
+  ]};
+}
 
 const VERSIONS = [
   { name:'Set 1', group:'Exodus focus', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'Genesis',  blurb:'The very first book of the Bible. It starts with creation and ends with Joseph in Egypt.' },
-      { pts:200, answer:'Daniel',   blurb:'A young exile in Babylon survives a night in a den of lions.' },
-      { pts:300, answer:'Nehemiah', blurb:'A cupbearer to the Persian king returns to Jerusalem to rebuild the city walls.' },
-      { pts:400, answer:'Philemon', blurb:'A one-chapter letter from Paul asking a friend to welcome back a runaway slave named Onesimus.' },
-      { pts:500, answer:'Obadiah',  blurb:'The shortest book in the Old Testament, just one chapter, a prophecy against Edom.' }
+      { answer:'Genesis',  blurb:'The very first book of the Bible. It starts with creation and ends with Joseph in Egypt.' },
+      { answer:'Daniel',   blurb:'A young exile in Babylon survives a night in a den of lions.' },
+      { answer:'Nehemiah', blurb:'A cupbearer to the Persian king returns to Jerusalem to rebuild the city walls.' },
+      { answer:'Philemon', blurb:'A one-chapter letter from Paul asking a friend to welcome back a runaway slave named Onesimus.' },
+      { answer:'Obadiah',  blurb:'The shortest book in the Old Testament, just one chapter, a prophecy against Edom.' }
     ]},
     { id:'exodus', name:'Exodus in Emojis', icon:'🌊', items:[
-      { pts:100, emoji:'👶🧺🌊👸',        answer:'Baby Moses is placed in a basket on the Nile and found by Pharaoh\'s daughter' },
-      { pts:200, emoji:'🔥🌿👞🗣️',       answer:'Moses and the burning bush' },
-      { pts:300, emoji:'🩸🐸🦟🦗⚡',      answer:'The plagues of Egypt' },
-      { pts:400, emoji:'🐑🩸🚪😇',        answer:'The first Passover (lamb\'s blood on the doorposts)' },
-      { pts:500, emoji:'🏃‍♂️🌊↔️🏃‍♀️🐎💥', answer:'Crossing the Red Sea' }
+      { emoji:'👶🧺🌊👸',        answer:'Baby Moses is placed in a basket on the Nile and found by Pharaoh\'s daughter' },
+      { emoji:'🔥🌿👞🗣️',       answer:'Moses and the burning bush' },
+      { emoji:'🩸🐸🦟🦗⚡',      answer:'The plagues of Egypt' },
+      { emoji:'🐑🩸🚪😇',        answer:'The first Passover (lamb\'s blood on the doorposts)' },
+      { emoji:'🏃‍♂️🌊↔️🏃‍♀️🐎💥', answer:'Crossing the Red Sea' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Wall Sit',      desc:'Back against the wall, knees at 90 degrees. Hold as long as you can. Beat 30 seconds to score.', timer:'up' },
-      { pts:200, title:'Pushup Sprint', desc:'Most pushups in 30 seconds. 15 or more to score.', timer:30 },
-      { pts:300, title:'Plank Hold',    desc:'Hold a plank as long as you can. 60 seconds to score.', timer:'up' },
-      { pts:400, title:'Gift Hold',     desc:'Hold the heaviest wrapped gift straight out in front of you for 45 seconds.', timer:45 },
-      { pts:500, title:'Arm Wrestle',   desc:'Challenge anyone in the room. Win the match to score.', timer:null }
+      { title:'Wall Sit',      desc:'Back against the wall, knees at 90 degrees. Hold as long as you can. Beat 30 seconds to score.', timer:'up' },
+      { title:'Pushup Sprint', desc:'Most pushups in 30 seconds. 15 or more to score.', timer:30 },
+      { title:'Plank Hold',    desc:'Hold a plank as long as you can. 60 seconds to score.', timer:'up' },
+      { title:'Gift Hold',     desc:'Hold the heaviest wrapped gift straight out in front of you for 45 seconds.', timer:45 },
+      { title:'Arm Wrestle',   desc:'Challenge anyone in the room. Win the match to score.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
   { name:'Set 2', group:'Exodus focus', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'Matthew',      blurb:'The first book of the New Testament. It opens with a genealogy of Jesus and includes the Sermon on the Mount.' },
-      { pts:200, answer:'Jonah',        blurb:'A prophet runs from God, gets swallowed by a great fish, then reluctantly preaches to Nineveh.' },
-      { pts:300, answer:'Esther',       blurb:'A Jewish queen in Persia risks her life to save her people. God is never named in the book.' },
-      { pts:400, answer:'Habakkuk',     blurb:'A prophet questions why God allows injustice, then ends by choosing to rejoice anyway.' },
-      { pts:500, answer:'Lamentations', blurb:'Poetic songs of grief over the destruction of Jerusalem, traditionally credited to Jeremiah.' }
+      { answer:'Matthew',      blurb:'The first book of the New Testament. It opens with a genealogy of Jesus and includes the Sermon on the Mount.' },
+      { answer:'Jonah',        blurb:'A prophet runs from God, gets swallowed by a great fish, then reluctantly preaches to Nineveh.' },
+      { answer:'Esther',       blurb:'A Jewish queen in Persia risks her life to save her people. God is never named in the book.' },
+      { answer:'Habakkuk',     blurb:'A prophet questions why God allows injustice, then ends by choosing to rejoice anyway.' },
+      { answer:'Lamentations', blurb:'Poetic songs of grief over the destruction of Jerusalem, traditionally credited to Jeremiah.' }
     ]},
     { id:'exodus', name:'Exodus in Emojis', icon:'🌊', items:[
-      { pts:100, emoji:'🪄🐍🧔',          answer:'Moses\' staff turns into a snake' },
-      { pts:200, emoji:'🍞☁️🐦🏜️',        answer:'Manna and quail provided in the wilderness' },
-      { pts:300, emoji:'🪨💧🏜️😮‍💨',      answer:'Water from the rock' },
-      { pts:400, emoji:'🙌🧓⚔️🏔️',        answer:'Aaron and Hur hold up Moses\' arms during the battle with Amalek' },
-      { pts:500, emoji:'🐮✨🔥📜💥',      answer:'The golden calf and Moses breaking the tablets' }
+      { emoji:'🪄🐍🧔',          answer:'Moses\' staff turns into a snake' },
+      { emoji:'🍞☁️🐦🏜️',        answer:'Manna and quail provided in the wilderness' },
+      { emoji:'🪨💧🏜️😮‍💨',      answer:'Water from the rock' },
+      { emoji:'🙌🧓⚔️🏔️',        answer:'Aaron and Hur hold up Moses\' arms during the battle with Amalek' },
+      { emoji:'🐮✨🔥📜💥',      answer:'The golden calf and Moses breaking the tablets' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Squat Hold',     desc:'Hold a deep squat, thighs parallel to the floor. Beat 30 seconds to score.', timer:'up' },
-      { pts:200, title:'Jumping Jacks',  desc:'Most jumping jacks in 30 seconds. 40 or more to score.', timer:30 },
-      { pts:300, title:'Pushup Marathon', desc:'Most pushups in 60 seconds. 25 or more to score.', timer:60 },
-      { pts:400, title:'Gift Carry',     desc:'Carry the two heaviest wrapped gifts across the room and back without setting them down.', timer:null },
-      { pts:500, title:'Arm Wrestle',    desc:'Best of three against an opponent the host picks.', timer:null }
+      { title:'Squat Hold',     desc:'Hold a deep squat, thighs parallel to the floor. Beat 30 seconds to score.', timer:'up' },
+      { title:'Jumping Jacks',  desc:'Most jumping jacks in 30 seconds. 40 or more to score.', timer:30 },
+      { title:'Pushup Marathon', desc:'Most pushups in 60 seconds. 25 or more to score.', timer:60 },
+      { title:'Gift Carry',     desc:'Carry the two heaviest wrapped gifts across the room and back without setting them down.', timer:null },
+      { title:'Arm Wrestle',    desc:'Best of three against an opponent the host picks.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
   { name:'Set 3', group:'Exodus focus', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'Joshua',       blurb:'Israel crosses the Jordan and the walls of Jericho fall.' },
-      { pts:200, answer:'Acts',         blurb:'The sequel to Luke. It covers Pentecost and the spread of the church through Peter and Paul.' },
-      { pts:300, answer:'Revelation',   blurb:'The final book of the Bible, a vision John received while exiled on the island of Patmos.' },
-      { pts:400, answer:'Malachi',      blurb:'The last book of the Old Testament, written to a people who had grown careless in their worship.' },
-      { pts:500, answer:'Ecclesiastes', blurb:'A Teacher reflects that everything under the sun is fleeting, yet there is a time for every purpose.' }
+      { answer:'Joshua',       blurb:'Israel crosses the Jordan and the walls of Jericho fall.' },
+      { answer:'Acts',         blurb:'The sequel to Luke. It covers Pentecost and the spread of the church through Peter and Paul.' },
+      { answer:'Revelation',   blurb:'The final book of the Bible, a vision John received while exiled on the island of Patmos.' },
+      { answer:'Malachi',      blurb:'The last book of the Old Testament, written to a people who had grown careless in their worship.' },
+      { answer:'Ecclesiastes', blurb:'A Teacher reflects that everything under the sun is fleeting, yet there is a time for every purpose.' }
     ]},
     { id:'exodus', name:'Exodus in Emojis', icon:'🌊', items:[
-      { pts:100, emoji:'🧱🌾🏗️😓',        answer:'The Israelites forced to make bricks without straw' },
-      { pts:200, emoji:'👴👴👑🗣️✋',      answer:'Moses and Aaron ask Pharaoh to let the people go' },
-      { pts:300, emoji:'🏔️☁️⚡📜',        answer:'The Ten Commandments at Mount Sinai' },
-      { pts:400, emoji:'☁️🔥🌙🚶‍♂️🚶‍♀️',  answer:'The pillar of cloud by day and fire by night' },
-      { pts:500, emoji:'⛺🪙🧵✨',         answer:'Building the tabernacle' }
+      { emoji:'🧱🌾🏗️😓',        answer:'The Israelites forced to make bricks without straw' },
+      { emoji:'👴👴👑🗣️✋',      answer:'Moses and Aaron ask Pharaoh to let the people go' },
+      { emoji:'🏔️☁️⚡📜',        answer:'The Ten Commandments at Mount Sinai' },
+      { emoji:'☁️🔥🌙🚶‍♂️🚶‍♀️',  answer:'The pillar of cloud by day and fire by night' },
+      { emoji:'⛺🪙🧵✨',         answer:'Building the tabernacle' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Plank Hold',   desc:'Hold a plank. Beat 30 seconds to score.', timer:'up' },
-      { pts:200, title:'Lunge Sprint', desc:'Most alternating lunges in 30 seconds. 25 or more to score.', timer:30 },
-      { pts:300, title:'Burpee Blitz', desc:'Most burpees in 30 seconds. 10 or more to score.', timer:30 },
-      { pts:400, title:'Superman Hold', desc:'Lie face down, lift arms and legs off the floor. Beat 45 seconds to score.', timer:'up' },
-      { pts:500, title:'Arm Wrestle Gauntlet', desc:'Beat two opponents in a row.', timer:null }
+      { title:'Plank Hold',   desc:'Hold a plank. Beat 30 seconds to score.', timer:'up' },
+      { title:'Lunge Sprint', desc:'Most alternating lunges in 30 seconds. 25 or more to score.', timer:30 },
+      { title:'Burpee Blitz', desc:'Most burpees in 30 seconds. 10 or more to score.', timer:30 },
+      { title:'Superman Hold', desc:'Lie face down, lift arms and legs off the floor. Beat 45 seconds to score.', timer:'up' },
+      { title:'Arm Wrestle Gauntlet', desc:'Beat two opponents in a row.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
   { name:'Set 4', group:'General Bible', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'Exodus', blurb:'Moses leads Israel out of slavery in Egypt, and God gives the Ten Commandments at Mount Sinai.' },
-      { pts:200, answer:'Ruth', blurb:'A Moabite widow stays loyal to her mother-in-law Naomi and later marries Boaz. She becomes the great-grandmother of King David.' },
-      { pts:300, answer:'Proverbs', blurb:'A collection of short sayings on wisdom, mostly credited to King Solomon. It says the fear of the Lord is the beginning of knowledge.' },
-      { pts:400, answer:'Hosea', blurb:'God tells a prophet to marry an unfaithful wife, Gomer, as a picture of His love for unfaithful Israel.' },
-      { pts:500, answer:'Zephaniah', blurb:'A prophet in the days of King Josiah warns of the coming day of the Lord, and near the end describes God rejoicing over His people with singing.' }
+      { answer:'Exodus', blurb:'Moses leads Israel out of slavery in Egypt, and God gives the Ten Commandments at Mount Sinai.' },
+      { answer:'Ruth', blurb:'A Moabite widow stays loyal to her mother-in-law Naomi and later marries Boaz. She becomes the great-grandmother of King David.' },
+      { answer:'Proverbs', blurb:'A collection of short sayings on wisdom, mostly credited to King Solomon. It says the fear of the Lord is the beginning of knowledge.' },
+      { answer:'Hosea', blurb:'God tells a prophet to marry an unfaithful wife, Gomer, as a picture of His love for unfaithful Israel.' },
+      { answer:'Zephaniah', blurb:'A prophet in the days of King Josiah warns of the coming day of the Lord, and near the end describes God rejoicing over His people with singing.' }
     ]},
     { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
-      { pts:100, emoji:'🍎🐍👫🌳', answer:'Adam and Eve eat the forbidden fruit', hint:'Book of Genesis' },
-      { pts:200, emoji:'🚢🐘🦒🌧️🌈', answer:'Noah\'s ark and the flood', hint:'Book of Genesis' },
-      { pts:300, emoji:'🧱🗼🗣️❓', answer:'The Tower of Babel', hint:'Book of Genesis' },
-      { pts:400, emoji:'👦🧥🌈😠🕳️', answer:'Joseph\'s colorful coat and his jealous brothers throwing him in a pit', hint:'Book of Genesis' },
-      { pts:500, emoji:'😴🪨🪜👼', answer:'Jacob\'s dream of a ladder to heaven', hint:'Book of Genesis' }
+      { emoji:'🍎🐍👫🌳', answer:'Adam and Eve eat the forbidden fruit', hint:'Book of Genesis' },
+      { emoji:'🚢🐘🦒🌧️🌈', answer:'Noah\'s ark and the flood', hint:'Book of Genesis' },
+      { emoji:'🧱🗼🗣️❓', answer:'The Tower of Babel', hint:'Book of Genesis' },
+      { emoji:'👦🧥🌈😠🕳️', answer:'Joseph\'s colorful coat and his jealous brothers throwing him in a pit', hint:'Book of Genesis' },
+      { emoji:'😴🪨🪜👼', answer:'Jacob\'s dream of a ladder to heaven', hint:'Book of Genesis' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Balance Test', desc:'Stand on one foot with your eyes closed. Beat 20 seconds to score.', timer:'up' },
-      { pts:200, title:'High Knees', desc:'Most high knees in 20 seconds. 30 or more to score.', timer:20 },
-      { pts:300, title:'Wall Sit', desc:'Back against the wall, knees at 90 degrees. Beat 60 seconds to score.', timer:'up' },
-      { pts:400, title:'Pushup Ladder', desc:'Do 1 pushup, then 2, then 3, then 4, then 5 (15 total) before time runs out.', timer:60 },
-      { pts:500, title:'Thumb Wrestle', desc:'Best of three against an opponent the host picks.', timer:null }
+      { title:'Balance Test', desc:'Stand on one foot with your eyes closed. Beat 20 seconds to score.', timer:'up' },
+      { title:'High Knees', desc:'Most high knees in 20 seconds. 30 or more to score.', timer:20 },
+      { title:'Wall Sit', desc:'Back against the wall, knees at 90 degrees. Beat 60 seconds to score.', timer:'up' },
+      { title:'Pushup Ladder', desc:'Do 1 pushup, then 2, then 3, then 4, then 5 (15 total) before time runs out.', timer:60 },
+      { title:'Thumb Wrestle', desc:'Best of three against an opponent the host picks.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
   { name:'Set 5', group:'General Bible', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'Psalms', blurb:'The Bible\'s songbook, with 150 songs and prayers. Many are credited to David, including "The Lord is my shepherd."' },
-      { pts:200, answer:'Mark', blurb:'The shortest of the four Gospels. It moves fast and often uses the word "immediately."' },
-      { pts:300, answer:'Judges', blurb:'Israel cycles between sin and rescue by leaders such as Deborah, Gideon, and Samson.' },
-      { pts:400, answer:'Galatians', blurb:'Paul writes to churches in Galatia that people are made right with God by faith, and lists the fruit of the Spirit.' },
-      { pts:500, answer:'Haggai', blurb:'A short prophecy urging the returned exiles to stop neglecting God\'s house and finish rebuilding the temple.' }
+      { answer:'Psalms', blurb:'The Bible\'s songbook, with 150 songs and prayers. Many are credited to David, including "The Lord is my shepherd."' },
+      { answer:'Mark', blurb:'The shortest of the four Gospels. It moves fast and often uses the word "immediately."' },
+      { answer:'Judges', blurb:'Israel cycles between sin and rescue by leaders such as Deborah, Gideon, and Samson.' },
+      { answer:'Galatians', blurb:'Paul writes to churches in Galatia that people are made right with God by faith, and lists the fruit of the Spirit.' },
+      { answer:'Haggai', blurb:'A short prophecy urging the returned exiles to stop neglecting God\'s house and finish rebuilding the temple.' }
     ]},
     { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
-      { pts:100, emoji:'👦🪨🎯😵', answer:'David defeats Goliath with a sling and a stone', hint:'Book of 1 Samuel' },
-      { pts:200, emoji:'🙏🦁🕳️😇', answer:'Daniel in the lions\' den', hint:'Old Testament' },
-      { pts:300, emoji:'🌊🐋🤢🏖️', answer:'Jonah is swallowed by a great fish', hint:'Old Testament' },
-      { pts:400, emoji:'🙅‍♂️🗿🔥🔥🔥', answer:'Shadrach, Meshach, and Abednego in the fiery furnace', hint:'Book of Daniel' },
-      { pts:500, emoji:'👑🍷✋🧱😱', answer:'The handwriting on the wall at Belshazzar\'s feast', hint:'Book of Daniel' }
+      { emoji:'👦🪨🎯😵', answer:'David defeats Goliath with a sling and a stone', hint:'Book of 1 Samuel' },
+      { emoji:'🙏🦁🕳️😇', answer:'Daniel in the lions\' den', hint:'Old Testament' },
+      { emoji:'🌊🐋🤢🏖️', answer:'Jonah is swallowed by a great fish', hint:'Old Testament' },
+      { emoji:'🙅‍♂️🗿🔥🔥🔥', answer:'Shadrach, Meshach, and Abednego in the fiery furnace', hint:'Book of Daniel' },
+      { emoji:'👑🍷✋🧱😱', answer:'The handwriting on the wall at Belshazzar\'s feast', hint:'Book of Daniel' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Toe Touch Hold', desc:'Touch your toes with straight legs and hold. Beat 30 seconds to score.', timer:'up' },
-      { pts:200, title:'Squat Sprint', desc:'Most squats in 30 seconds. 20 or more to score.', timer:30 },
-      { pts:300, title:'Side Plank', desc:'Hold a side plank. Beat 30 seconds to score.', timer:'up' },
-      { pts:400, title:'Gift Tower', desc:'Stack wrapped gifts into a tower at least 5 high before time runs out. It has to stand for 3 seconds.', timer:45 },
-      { pts:500, title:'Arm Wrestle', desc:'Best of three against the strongest volunteer in the room.', timer:null }
+      { title:'Toe Touch Hold', desc:'Touch your toes with straight legs and hold. Beat 30 seconds to score.', timer:'up' },
+      { title:'Squat Sprint', desc:'Most squats in 30 seconds. 20 or more to score.', timer:30 },
+      { title:'Side Plank', desc:'Hold a side plank. Beat 30 seconds to score.', timer:'up' },
+      { title:'Gift Tower', desc:'Stack wrapped gifts into a tower at least 5 high before time runs out. It has to stand for 3 seconds.', timer:45 },
+      { title:'Arm Wrestle', desc:'Best of three against the strongest volunteer in the room.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
   { name:'Set 6', group:'General Bible', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'Luke', blurb:'A Gospel traditionally credited to a doctor. It has the most detailed Christmas story, including the shepherds and the manger.' },
-      { pts:200, answer:'Job', blurb:'A righteous man loses his wealth, children, and health, argues with his friends, and then hears God speak from a whirlwind.' },
-      { pts:300, answer:'Isaiah', blurb:'A major prophet who saw the Lord on a throne and foretold a child called "Wonderful Counselor, Mighty God."' },
-      { pts:400, answer:'Colossians', blurb:'Paul writes from prison to a church he had never visited, saying Christ is the image of the invisible God.' },
-      { pts:500, answer:'Nahum', blurb:'A prophet announces the fall of Nineveh, about a century after the city repented at Jonah\'s preaching.' }
+      { answer:'Luke', blurb:'A Gospel traditionally credited to a doctor. It has the most detailed Christmas story, including the shepherds and the manger.' },
+      { answer:'Job', blurb:'A righteous man loses his wealth, children, and health, argues with his friends, and then hears God speak from a whirlwind.' },
+      { answer:'Isaiah', blurb:'A major prophet who saw the Lord on a throne and foretold a child called "Wonderful Counselor, Mighty God."' },
+      { answer:'Colossians', blurb:'Paul writes from prison to a church he had never visited, saying Christ is the image of the invisible God.' },
+      { answer:'Nahum', blurb:'A prophet announces the fall of Nineveh, about a century after the city repented at Jonah\'s preaching.' }
     ]},
     { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
-      { pts:100, emoji:'👶🌟🐑🐄', answer:'Jesus is born in a manger in Bethlehem', hint:'New Testament' },
-      { pts:200, emoji:'⛈️🛶🚶‍♂️🌊', answer:'Jesus walks on water', hint:'New Testament' },
-      { pts:300, emoji:'🧺🍞🍞🐟🐟👥👥', answer:'Jesus feeds the 5,000', hint:'New Testament' },
-      { pts:400, emoji:'💒💧➡️🍷', answer:'Jesus turns water into wine at the wedding in Cana', hint:'Book of John' },
-      { pts:500, emoji:'🌳🧗‍♂️💰👀', answer:'Zacchaeus the tax collector climbs a tree to see Jesus', hint:'Book of Luke' }
+      { emoji:'👶🌟🐑🐄', answer:'Jesus is born in a manger in Bethlehem', hint:'New Testament' },
+      { emoji:'⛈️🛶🚶‍♂️🌊', answer:'Jesus walks on water', hint:'New Testament' },
+      { emoji:'🧺🍞🍞🐟🐟👥👥', answer:'Jesus feeds the 5,000', hint:'New Testament' },
+      { emoji:'💒💧➡️🍷', answer:'Jesus turns water into wine at the wedding in Cana', hint:'Book of John' },
+      { emoji:'🌳🧗‍♂️💰👀', answer:'Zacchaeus the tax collector climbs a tree to see Jesus', hint:'Book of Luke' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Calf Raises', desc:'Most calf raises in 30 seconds. 30 or more to score.', timer:30 },
-      { pts:200, title:'Plank Hold', desc:'Hold a plank. Beat 45 seconds to score.', timer:'up' },
-      { pts:300, title:'Mountain Climbers', desc:'Most mountain climbers in 30 seconds. 40 or more to score.', timer:30 },
-      { pts:400, title:'Chair Pose', desc:'Hold a squat with arms straight overhead, like sitting in an invisible chair. Beat 45 seconds to score.', timer:'up' },
-      { pts:500, title:'Tug of War', desc:'Grab a partner and challenge another pair with a towel or scarf. Win to score.', timer:null }
+      { title:'Calf Raises', desc:'Most calf raises in 30 seconds. 30 or more to score.', timer:30 },
+      { title:'Plank Hold', desc:'Hold a plank. Beat 45 seconds to score.', timer:'up' },
+      { title:'Mountain Climbers', desc:'Most mountain climbers in 30 seconds. 40 or more to score.', timer:30 },
+      { title:'Chair Pose', desc:'Hold a squat with arms straight overhead, like sitting in an invisible chair. Beat 45 seconds to score.', timer:'up' },
+      { title:'Tug of War', desc:'Grab a partner and challenge another pair with a towel or scarf. Win to score.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
   { name:'Set 7', group:'General Bible', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'John', blurb:'The Gospel that begins "In the beginning was the Word" and contains John 3:16.' },
-      { pts:200, answer:'Numbers', blurb:'Named for the census of Israel. It covers 40 years of wandering in the wilderness, including Balaam\'s talking donkey.' },
-      { pts:300, answer:'Romans', blurb:'Paul\'s longest letter, sent to believers in the capital of the empire. It says all have sinned and fall short of the glory of God.' },
-      { pts:400, answer:'Ezekiel', blurb:'A prophet in exile in Babylon sees a vision of a valley of dry bones coming back to life.' },
-      { pts:500, answer:'Zechariah', blurb:'A prophet who foretold a king coming to Jerusalem, humble and riding on a donkey.' }
+      { answer:'John', blurb:'The Gospel that begins "In the beginning was the Word" and contains John 3:16.' },
+      { answer:'Numbers', blurb:'Named for the census of Israel. It covers 40 years of wandering in the wilderness, including Balaam\'s talking donkey.' },
+      { answer:'Romans', blurb:'Paul\'s longest letter, sent to believers in the capital of the empire. It says all have sinned and fall short of the glory of God.' },
+      { answer:'Ezekiel', blurb:'A prophet in exile in Babylon sees a vision of a valley of dry bones coming back to life.' },
+      { answer:'Zechariah', blurb:'A prophet who foretold a king coming to Jerusalem, humble and riding on a donkey.' }
     ]},
     { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
-      { pts:100, emoji:'🎺🎺🧱💥', answer:'The walls of Jericho fall', hint:'Book of Joshua' },
-      { pts:200, emoji:'💪💇‍♂️✂️😵', answer:'Samson loses his strength when Delilah has his hair cut', hint:'Book of Judges' },
-      { pts:300, emoji:'🐑🔍➡️🎉', answer:'The parable of the lost sheep', hint:'New Testament' },
-      { pts:400, emoji:'👦💰🐷🏃‍♂️🤗', answer:'The parable of the prodigal son', hint:'Book of Luke' },
-      { pts:500, emoji:'🤕🛣️🚶🚶🫴', answer:'The parable of the good Samaritan', hint:'Book of Luke' }
+      { emoji:'🎺🎺🧱💥', answer:'The walls of Jericho fall', hint:'Book of Joshua' },
+      { emoji:'💪💇‍♂️✂️😵', answer:'Samson loses his strength when Delilah has his hair cut', hint:'Book of Judges' },
+      { emoji:'🐑🔍➡️🎉', answer:'The parable of the lost sheep', hint:'New Testament' },
+      { emoji:'👦💰🐷🏃‍♂️🤗', answer:'The parable of the prodigal son', hint:'Book of Luke' },
+      { emoji:'🤕🛣️🚶🚶🫴', answer:'The parable of the good Samaritan', hint:'Book of Luke' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Arm Circles', desc:'Hold your arms straight out to the sides and make small circles without dropping them.', timer:60 },
-      { pts:200, title:'Star Jumps', desc:'Most star jumps in 30 seconds. 20 or more to score.', timer:30 },
-      { pts:300, title:'Squat Hold', desc:'Hold a deep squat, thighs parallel to the floor. Beat 45 seconds to score.', timer:'up' },
-      { pts:400, title:'Pushup Challenge', desc:'Most pushups in 45 seconds. 20 or more to score.', timer:45 },
-      { pts:500, title:'Lefty Arm Wrestle', desc:'Arm wrestle using your non-dominant hand. Win to score.', timer:null }
+      { title:'Arm Circles', desc:'Hold your arms straight out to the sides and make small circles without dropping them.', timer:60 },
+      { title:'Star Jumps', desc:'Most star jumps in 30 seconds. 20 or more to score.', timer:30 },
+      { title:'Squat Hold', desc:'Hold a deep squat, thighs parallel to the floor. Beat 45 seconds to score.', timer:'up' },
+      { title:'Pushup Challenge', desc:'Most pushups in 45 seconds. 20 or more to score.', timer:45 },
+      { title:'Lefty Arm Wrestle', desc:'Arm wrestle using your non-dominant hand. Win to score.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
   { name:'Set 8', group:'General Bible', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'James', blurb:'A practical letter that says faith without works is dead and warns about the power of the tongue.' },
-      { pts:200, answer:'Jeremiah', blurb:'The "weeping prophet," called as a young man. He wrote that God has plans to give His people a hope and a future.' },
-      { pts:300, answer:'Ezra', blurb:'A priest and scribe leads a group of exiles from Babylon back to Jerusalem and teaches them God\'s law.' },
-      { pts:400, answer:'Micah', blurb:'A prophet who foretold that the ruler of Israel would come from Bethlehem, and asked what the Lord requires of you.' },
-      { pts:500, answer:'Leviticus', blurb:'The book of priestly laws and offerings. It contains the command to love your neighbor as yourself.' }
+      { answer:'James', blurb:'A practical letter that says faith without works is dead and warns about the power of the tongue.' },
+      { answer:'Jeremiah', blurb:'The "weeping prophet," called as a young man. He wrote that God has plans to give His people a hope and a future.' },
+      { answer:'Ezra', blurb:'A priest and scribe leads a group of exiles from Babylon back to Jerusalem and teaches them God\'s law.' },
+      { answer:'Micah', blurb:'A prophet who foretold that the ruler of Israel would come from Bethlehem, and asked what the Lord requires of you.' },
+      { answer:'Leviticus', blurb:'The book of priestly laws and offerings. It contains the command to love your neighbor as yourself.' }
     ]},
     { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
-      { pts:100, emoji:'🪨🔄🕳️😇☀️', answer:'The empty tomb on Easter morning', hint:'New Testament' },
-      { pts:200, emoji:'🙅‍♂️🙅‍♂️🙅‍♂️🐓😢', answer:'Peter denies Jesus three times before the rooster crows', hint:'New Testament' },
-      { pts:300, emoji:'🛣️💡😵‍💫👀', answer:'Saul is blinded by a light on the road to Damascus', hint:'Book of Acts' },
-      { pts:400, emoji:'🌬️🔥🗣️🌍', answer:'Pentecost: wind, tongues of fire, and speaking in other languages', hint:'Book of Acts' },
-      { pts:500, emoji:'⛓️🙏🎶🌍💥🚪', answer:'Paul and Silas sing in prison and an earthquake opens the doors', hint:'Book of Acts' }
+      { emoji:'🪨🔄🕳️😇☀️', answer:'The empty tomb on Easter morning', hint:'New Testament' },
+      { emoji:'🙅‍♂️🙅‍♂️🙅‍♂️🐓😢', answer:'Peter denies Jesus three times before the rooster crows', hint:'New Testament' },
+      { emoji:'🛣️💡😵‍💫👀', answer:'Saul is blinded by a light on the road to Damascus', hint:'Book of Acts' },
+      { emoji:'🌬️🔥🗣️🌍', answer:'Pentecost: wind, tongues of fire, and speaking in other languages', hint:'Book of Acts' },
+      { emoji:'⛓️🙏🎶🌍💥🚪', answer:'Paul and Silas sing in prison and an earthquake opens the doors', hint:'Book of Acts' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Hop Challenge', desc:'Hop on one foot without switching feet until time runs out.', timer:30 },
-      { pts:200, title:'Sit-up Sprint', desc:'Most sit-ups in 30 seconds. 15 or more to score.', timer:30 },
-      { pts:300, title:'Hollow Hold', desc:'Lie on your back and lift your shoulders and legs a few inches off the floor. Beat 30 seconds to score.', timer:'up' },
-      { pts:400, title:'Gift Raise', desc:'Hold two wrapped gifts straight out to your sides at shoulder height until time runs out.', timer:30 },
-      { pts:500, title:'Plank Face-off', desc:'Two players plank side by side. The last one still holding scores.', timer:'up' }
+      { title:'Hop Challenge', desc:'Hop on one foot without switching feet until time runs out.', timer:30 },
+      { title:'Sit-up Sprint', desc:'Most sit-ups in 30 seconds. 15 or more to score.', timer:30 },
+      { title:'Hollow Hold', desc:'Lie on your back and lift your shoulders and legs a few inches off the floor. Beat 30 seconds to score.', timer:'up' },
+      { title:'Gift Raise', desc:'Hold two wrapped gifts straight out to your sides at shoulder height until time runs out.', timer:30 },
+      { title:'Plank Face-off', desc:'Two players plank side by side. The last one still holding scores.', timer:'up' }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
   { name:'Set 9', group:'General Bible', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'Amos', blurb:'A shepherd and fig farmer from Tekoa who called for justice to roll on like a river.' },
-      { pts:200, answer:'Hebrews', blurb:'A letter of unknown authorship with a "hall of faith" chapter. It says faith is confidence in what we hope for.' },
-      { pts:300, answer:'Ephesians', blurb:'Paul describes the armor of God, including the belt of truth and the shield of faith.' },
-      { pts:400, answer:'Titus', blurb:'Paul writes to a coworker he left on the island of Crete to appoint elders in every town.' },
-      { pts:500, answer:'Deuteronomy', blurb:'Moses\' farewell speeches before Israel enters the promised land. It contains "Hear, O Israel" and repeats the Ten Commandments.' }
+      { answer:'Amos', blurb:'A shepherd and fig farmer from Tekoa who called for justice to roll on like a river.' },
+      { answer:'Hebrews', blurb:'A letter of unknown authorship with a "hall of faith" chapter. It says faith is confidence in what we hope for.' },
+      { answer:'Ephesians', blurb:'Paul describes the armor of God, including the belt of truth and the shield of faith.' },
+      { answer:'Titus', blurb:'Paul writes to a coworker he left on the island of Crete to appoint elders in every town.' },
+      { answer:'Deuteronomy', blurb:'Moses\' farewell speeches before Israel enters the promised land. It contains "Hear, O Israel" and repeats the Ten Commandments.' }
     ]},
     { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
-      { pts:100, emoji:'👴👵👶😂', answer:'Abraham and Sarah have a son, Isaac, in their old age', hint:'Book of Genesis' },
-      { pts:200, emoji:'🔥🏙️🏃‍♀️👀🧂', answer:'Lot\'s wife looks back and becomes a pillar of salt', hint:'Book of Genesis' },
-      { pts:300, emoji:'🏹😩🥣➡️📜', answer:'Esau trades his birthright for a bowl of stew', hint:'Book of Genesis' },
-      { pts:400, emoji:'👩👵🌾❤️', answer:'Ruth stays with Naomi and gathers grain in Boaz\'s field', hint:'Old Testament' },
-      { pts:500, emoji:'🐑🧶💧☀️', answer:'Gideon tests God with a fleece', hint:'Book of Judges' }
+      { emoji:'👴👵👶😂', answer:'Abraham and Sarah have a son, Isaac, in their old age', hint:'Book of Genesis' },
+      { emoji:'🔥🏙️🏃‍♀️👀🧂', answer:'Lot\'s wife looks back and becomes a pillar of salt', hint:'Book of Genesis' },
+      { emoji:'🏹😩🥣➡️📜', answer:'Esau trades his birthright for a bowl of stew', hint:'Book of Genesis' },
+      { emoji:'👩👵🌾❤️', answer:'Ruth stays with Naomi and gathers grain in Boaz\'s field', hint:'Old Testament' },
+      { emoji:'🐑🧶💧☀️', answer:'Gideon tests God with a fleece', hint:'Book of Judges' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Jumping Jacks', desc:'Most jumping jacks in 20 seconds. 25 or more to score.', timer:20 },
-      { pts:200, title:'Wall Sit', desc:'Back against the wall, knees at 90 degrees. Beat 45 seconds to score.', timer:'up' },
-      { pts:300, title:'Burpee Challenge', desc:'Most burpees in 45 seconds. 12 or more to score.', timer:45 },
-      { pts:400, title:'Lunge Hold', desc:'Hold a deep lunge with the back knee just off the floor. Beat 30 seconds to score.', timer:'up' },
-      { pts:500, title:'Pushup Face-off', desc:'Two players do pushups side by side. Whoever does more before time runs out scores.', timer:60 }
+      { title:'Jumping Jacks', desc:'Most jumping jacks in 20 seconds. 25 or more to score.', timer:20 },
+      { title:'Wall Sit', desc:'Back against the wall, knees at 90 degrees. Beat 45 seconds to score.', timer:'up' },
+      { title:'Burpee Challenge', desc:'Most burpees in 45 seconds. 12 or more to score.', timer:45 },
+      { title:'Lunge Hold', desc:'Hold a deep lunge with the back knee just off the floor. Beat 30 seconds to score.', timer:'up' },
+      { title:'Pushup Face-off', desc:'Two players do pushups side by side. Whoever does more before time runs out scores.', timer:60 }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
 
   { name:'Set 10', group:'General Bible', cats:[
     { id:'books', name:'Books of the Bible', icon:'📖', items:[
-      { pts:100, answer:'Jude', blurb:'A one-chapter letter, the second to last book of the Bible, written by a brother of James.' },
-      { pts:200, answer:'1 Samuel', blurb:'Hannah prays for a son, the boy hears God call his name at night, and Israel gets its first king, Saul.' },
-      { pts:300, answer:'Philippians', blurb:'A joyful letter Paul wrote from prison. It says "I can do all things through Christ who strengthens me."' },
-      { pts:400, answer:'Joel', blurb:'A prophet describes a locust plague and foretells God pouring out His Spirit on all people, quoted by Peter at Pentecost.' },
-      { pts:500, answer:'Song of Solomon', blurb:'A book of love poetry between a bride and her beloved. It is also called the Song of Songs.' }
+      { answer:'Jude', blurb:'A one-chapter letter, the second to last book of the Bible, written by a brother of James.' },
+      { answer:'1 Samuel', blurb:'Hannah prays for a son, the boy hears God call his name at night, and Israel gets its first king, Saul.' },
+      { answer:'Philippians', blurb:'A joyful letter Paul wrote from prison. It says "I can do all things through Christ who strengthens me."' },
+      { answer:'Joel', blurb:'A prophet describes a locust plague and foretells God pouring out His Spirit on all people, quoted by Peter at Pentecost.' },
+      { answer:'Song of Solomon', blurb:'A book of love poetry between a bride and her beloved. It is also called the Song of Songs.' }
     ]},
     { id:'stories', name:'Bible Stories in Emojis', icon:'📜', items:[
-      { pts:100, emoji:'🐑👦🫒👑', answer:'Samuel anoints young David as the future king', hint:'Old Testament' },
-      { pts:200, emoji:'👩👩👶⚔️🤔', answer:'King Solomon\'s wise judgment between two mothers', hint:'Book of 1 Kings' },
-      { pts:300, emoji:'⛰️🐂💧💧🔥', answer:'Elijah calls down fire on a water-soaked altar at Mount Carmel', hint:'Book of 1 Kings' },
-      { pts:400, emoji:'🫏🗣️👼🗡️', answer:'Balaam\'s talking donkey sees an angel', hint:'Book of Numbers' },
-      { pts:500, emoji:'👴🔥🐎🌪️', answer:'Elijah is taken up to heaven in a whirlwind with a chariot of fire', hint:'Book of 2 Kings' }
+      { emoji:'🐑👦🫒👑', answer:'Samuel anoints young David as the future king', hint:'Old Testament' },
+      { emoji:'👩👩👶⚔️🤔', answer:'King Solomon\'s wise judgment between two mothers', hint:'Book of 1 Kings' },
+      { emoji:'⛰️🐂💧💧🔥', answer:'Elijah calls down fire on a water-soaked altar at Mount Carmel', hint:'Book of 1 Kings' },
+      { emoji:'🫏🗣️👼🗡️', answer:'Balaam\'s talking donkey sees an angel', hint:'Book of Numbers' },
+      { emoji:'👴🔥🐎🌪️', answer:'Elijah is taken up to heaven in a whirlwind with a chariot of fire', hint:'Book of 2 Kings' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { pts:100, title:'Squat Sprint', desc:'Most squats in 20 seconds. 15 or more to score.', timer:20 },
-      { pts:200, title:'Superman Hold', desc:'Lie face down and lift your arms and legs off the floor. Beat 30 seconds to score.', timer:'up' },
-      { pts:300, title:'Plank Shoulder Taps', desc:'From a pushup position, tap opposite shoulders. Most taps in 30 seconds. 30 or more to score.', timer:30 },
-      { pts:400, title:'Wall Sit Face-off', desc:'Two players wall sit side by side. The last one still sitting scores.', timer:'up' },
-      { pts:500, title:'Arm Wrestle Gauntlet', desc:'Beat three opponents in a row.', timer:null }
+      { title:'Squat Sprint', desc:'Most squats in 20 seconds. 15 or more to score.', timer:20 },
+      { title:'Superman Hold', desc:'Lie face down and lift your arms and legs off the floor. Beat 30 seconds to score.', timer:'up' },
+      { title:'Plank Shoulder Taps', desc:'From a pushup position, tap opposite shoulders. Most taps in 30 seconds. 30 or more to score.', timer:30 },
+      { title:'Wall Sit Face-off', desc:'Two players wall sit side by side. The last one still sitting scores.', timer:'up' },
+      { title:'Arm Wrestle Gauntlet', desc:'Beat three opponents in a row.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
-  ]}
+  ]},
+
+  nonDC(11, [
+    { q:'What is the name of the fictional African nation that Black Panther rules?', answer:'Wakanda' },
+    { q:'In "Friends," what is the name of Ross\'s pet monkey?', answer:'Marcel' },
+    { q:'What is the name of the rat who wants to be a chef in "Ratatouille"?', answer:'Remy' },
+    { q:'Which Pokémon is number 1 in the National Pokédex?', answer:'Bulbasaur' },
+    { q:'Name the five emotions inside Riley\'s head in the first "Inside Out" (2015).', answer:'Joy, Sadness, Anger, Fear and Disgust' }
+  ], [
+    { q:'Pharrell\'s 2013 hit from the "Despicable Me 2" soundtrack that made everyone clap along.', answer:'"Happy"', hint:'Pharrell Williams' },
+    { q:'A 1975 rock song, about six minutes long, with an opera section in the middle and no repeating chorus.', answer:'"Bohemian Rhapsody"', hint:'Queen' },
+    { q:'The 2012 K-pop song with a horse-riding dance that was the first YouTube video to reach 1 billion views.', answer:'"Gangnam Style"', hint:'Psy' },
+    { q:'A 1988 song, sung entirely a cappella, that became the first a cappella song to hit No. 1 on the Billboard Hot 100.', answer:'"Don\'t Worry, Be Happy"', hint:'Bobby McFerrin' },
+    { q:'A Christmas carol first performed in 1818 in a small Austrian church, accompanied by a guitar.', answer:'"Silent Night"', hint:'Written by Joseph Mohr and Franz Gruber' }
+  ], [
+    { q:'What were the names of the two Hebrew midwives who refused Pharaoh\'s order to kill the baby boys?', answer:'Shiphrah and Puah', hint:'Exodus 1' },
+    { q:'Name the two store cities the Israelites built for Pharaoh.', answer:'Pithom and Raamses', hint:'Exodus 1' },
+    { q:'How old were Moses and Aaron when they first spoke to Pharaoh?', answer:'Moses was 80 and Aaron was 83', hint:'Exodus 7' },
+    { q:'How many years did the people of Israel live in Egypt?', answer:'430 years', hint:'Exodus 12' },
+    { q:'What were the women\'s items that Bezalel used to make the bronze basin for the tabernacle?', answer:'Their bronze mirrors', hint:'Exodus 38' }
+  ], [
+    { q:'48 + 76 + 39', answer:'163' },
+    { q:'13 × 17', answer:'221' },
+    { q:'1,000 − 387', answer:'613' },
+    { q:'15% of 260', answer:'39' },
+    { q:'23²', answer:'529' }
+  ], [
+    { title:'Blind Flamingo', desc:'Stand on one foot with your eyes closed. Beat 20 seconds to score.', timer:'up' },
+    { title:'Squat Jumps', desc:'Most squat jumps in 30 seconds. 20 or more to score.', timer:30 },
+    { title:'Hollow Hold', desc:'Lie on your back and lift your shoulders and legs off the floor. Beat 40 seconds to score.', timer:'up' },
+    { title:'Bear Crawl', desc:'Bear crawl across the room and back, knees off the floor, before the timer runs out.', timer:30 },
+    { title:'Two-Minute Plank', desc:'Hold a plank for the full 2 minutes to score.', timer:120 }
+  ]),
+
+  nonDC(12, [
+    { q:'What is the name of the kingdom where "Frozen" takes place?', answer:'Arendelle' },
+    { q:'What crop does Dwight Schrute grow on his family farm in "The Office"?', answer:'Beets' },
+    { q:'In "Up," what is the name of the talking golden retriever?', answer:'Dug' },
+    { q:'What did Nintendo make when it was founded in 1889?', answer:'Playing cards (hanafuda cards)' },
+    { q:'Name the six original Avengers who team up in "The Avengers" (2012).', answer:'Iron Man, Captain America, Thor, Hulk, Black Widow and Hawkeye' }
+  ], [
+    { q:'Elsa\'s Oscar-winning power ballad from "Frozen."', answer:'"Let It Go"', hint:'Idina Menzel' },
+    { q:'A 1981 rock anthem about a small-town girl and a city boy on a midnight train.', answer:'"Don\'t Stop Believin\'"', hint:'Journey' },
+    { q:'The 1982 song from "Rocky III" about the thrill of the fight.', answer:'"Eye of the Tiger"', hint:'Survivor' },
+    { q:'A 2017 Spanish-language hit that became one of the most viewed YouTube videos of all time.', answer:'"Despacito"', hint:'Luis Fonsi and Daddy Yankee' },
+    { q:'A hymn written by a former slave trader who became a pastor and abolitionist.', answer:'"Amazing Grace"', hint:'John Newton' }
+  ], [
+    { q:'What two names does Exodus give for Moses\' father-in-law?', answer:'Reuel and Jethro', hint:'Exodus 2 and 3' },
+    { q:'How many daughters did the priest of Midian have?', answer:'Seven', hint:'Exodus 2' },
+    { q:'What was the first plague that Pharaoh\'s magicians could not copy, leading them to say "This is the finger of God"?', answer:'Gnats (or lice)', hint:'Exodus 8' },
+    { q:'At Elim, how many springs and palm trees did the Israelites find?', answer:'12 springs and 70 palm trees', hint:'Exodus 15' },
+    { q:'Name the five ingredients God gave Moses for the holy anointing oil.', answer:'Myrrh, cinnamon, aromatic cane (calamus), cassia and olive oil', hint:'Exodus 30' }
+  ], [
+    { q:'125 + 378', answer:'503' },
+    { q:'19 × 21', answer:'399' },
+    { q:'864 ÷ 8', answer:'108' },
+    { q:'35% of 180', answer:'63' },
+    { q:'37 × 43', answer:'1,591' }
+  ], [
+    { title:'Pushup Sprint', desc:'Most pushups in 30 seconds. 20 or more to score.', timer:30 },
+    { title:'Crab Walk', desc:'Crab walk across the room and back without your bottom touching the floor.', timer:null },
+    { title:'Airplane Arms', desc:'Hold your arms straight out to the sides at shoulder height. Beat 2 minutes to score.', timer:'up' },
+    { title:'Broad Jump', desc:'From standing, jump forward farther than your own height. Two tries.', timer:null },
+    { title:'Plank Face-off', desc:'Two players plank side by side. The last one still holding scores.', timer:'up' }
+  ]),
+
+  nonDC(13, [
+    { q:'What is the name of Harry Potter\'s owl?', answer:'Hedwig' },
+    { q:'What is the name of the fictional Indiana town in "Stranger Things"?', answer:'Hawkins' },
+    { q:'In "Moana," what is the name of the clueless rooster?', answer:'Heihei' },
+    { q:'What species of fish is Dory in "Finding Nemo"?', answer:'Blue tang (regal tang)' },
+    { q:'Which newspaper bought the word game Wordle in 2022?', answer:'The New York Times' }
+  ], [
+    { q:'The 1983 song whose music video features Michael Jackson dancing with zombies.', answer:'"Thriller"', hint:'Michael Jackson' },
+    { q:'The song the Madrigal family says no one should talk about in "Encanto."', answer:'"We Don\'t Talk About Bruno"', hint:'Encanto cast' },
+    { q:'The 1987 song used in the internet prank known as "rickrolling."', answer:'"Never Gonna Give You Up"', hint:'Rick Astley' },
+    { q:'A 1985 synth-pop hit famous for its pencil-sketch animated music video.', answer:'"Take On Me"', hint:'a-ha' },
+    { q:'A 2013 worship song about stepping out of the boat and trusting God on the water, inspired by Peter.', answer:'"Oceans (Where Feet May Fail)"', hint:'Hillsong UNITED' }
+  ], [
+    { q:'What were the names of Moses\' parents?', answer:'Amram and Jochebed', hint:'Exodus 6' },
+    { q:'Before they married, how was Jochebed related to Amram?', answer:'She was his aunt (his father\'s sister)', hint:'Exodus 6' },
+    { q:'What did Moses throw into the bitter water at Marah to make it sweet?', answer:'A log (a piece of wood or tree)', hint:'Exodus 15' },
+    { q:'How much manna was each person to gather per day?', answer:'One omer', hint:'Exodus 16' },
+    { q:'A golden plate was fastened to Aaron\'s turban. What was engraved on it?', answer:'"Holy to the LORD"', hint:'Exodus 28' }
+  ], [
+    { q:'902 − 457', answer:'445' },
+    { q:'14 × 16', answer:'224' },
+    { q:'144 ÷ 6 + 27', answer:'51' },
+    { q:'40% of 375', answer:'150' },
+    { q:'31²', answer:'961' }
+  ], [
+    { title:'Mountain Climbers', desc:'Most mountain climbers in 30 seconds, counting each knee. 40 or more to score.', timer:30 },
+    { title:'Gift on the Head', desc:'Balance a wrapped gift on your head and walk across the room and back without touching it.', timer:null },
+    { title:'Glute Bridge Hold', desc:'Lie on your back, feet flat, and lift your hips. Beat 75 seconds to score.', timer:'up' },
+    { title:'Burpee Blitz', desc:'Most burpees in 45 seconds. 15 or more to score.', timer:45 },
+    { title:'Single-Leg Wall Sit', desc:'Wall sit with one foot off the floor. Beat 30 seconds to score.', timer:'up' }
+  ]),
+
+  nonDC(14, [
+    { q:'In "Toy Story," what is the name of the neighbor kid who blows up toys?', answer:'Sid' },
+    { q:'Which Netflix show features a disembodied hand named Thing?', answer:'"Wednesday"' },
+    { q:'What does GIF stand for?', answer:'Graphics Interchange Format' },
+    { q:'Which film won Best Picture at the 2024 Oscars?', answer:'"Oppenheimer"' },
+    { q:'In "Shrek," what is the name of the kingdom Lord Farquaad rules?', answer:'Duloc' }
+  ], [
+    { q:'Celine Dion\'s theme song from "Titanic."', answer:'"My Heart Will Go On"', hint:'Celine Dion' },
+    { q:'A 1978 song with a dance where the crowd spells out the title with their arms.', answer:'"Y.M.C.A."', hint:'Village People' },
+    { q:'A 2019 country-rap song about riding a horse that spent a record 19 weeks at No. 1.', answer:'"Old Town Road"', hint:'Lil Nas X' },
+    { q:'A 1982 soft rock song that blesses the rains down in a faraway continent.', answer:'"Africa"', hint:'Toto' },
+    { q:'Billie Eilish\'s Oscar-winning song from "Barbie" (2023).', answer:'"What Was I Made For?"', hint:'Billie Eilish' }
+  ], [
+    { q:'What were the names of Moses\' two sons?', answer:'Gershom and Eliezer', hint:'Exodus 2 and 18' },
+    { q:'Name the place where Moses struck the rock for water, which he named for the people\'s quarreling and testing.', answer:'Massah and Meribah (at Rephidim)', hint:'Exodus 17' },
+    { q:'What did Moses name the altar he built after defeating Amalek?', answer:'"The LORD Is My Banner" (Jehovah Nissi)', hint:'Exodus 17' },
+    { q:'Whose bones did Moses carry out of Egypt?', answer:'Joseph\'s', hint:'Exodus 13' },
+    { q:'What two items were placed in the high priest\'s breastpiece to make decisions before the LORD?', answer:'The Urim and Thummim', hint:'Exodus 28' }
+  ], [
+    { q:'67 + 58 + 45', answer:'170' },
+    { q:'18 × 15', answer:'270' },
+    { q:'7 × 8 − 9 × 4', answer:'20' },
+    { q:'12.5% of 640', answer:'80' },
+    { q:'29 × 31', answer:'899' }
+  ], [
+    { title:'Star Jumps', desc:'Most star jumps (arms and legs spread wide in the air) in 30 seconds. 20 or more to score.', timer:30 },
+    { title:'Sock Off', desc:'Take off both socks without using your hands.', timer:30 },
+    { title:'V-Sit Hold', desc:'Balance on your bottom with your legs and chest lifted in a V. Beat 30 seconds to score.', timer:'up' },
+    { title:'Lunge Walk', desc:'Walking lunges across the room and back without stopping.', timer:null },
+    { title:'Arm Wrestle Gauntlet', desc:'Beat two opponents in a row.', timer:null }
+  ]),
+
+  nonDC(15, [
+    { q:'In "Star Wars," what desert planet is Luke Skywalker from?', answer:'Tatooine' },
+    { q:'What is the real name of "Baby Yoda" in "The Mandalorian"?', answer:'Grogu' },
+    { q:'Which Hogwarts house is Luna Lovegood in?', answer:'Ravenclaw' },
+    { q:'In "Back to the Future," what speed does the DeLorean need to reach to time travel?', answer:'88 miles per hour' },
+    { q:'In "Inside Out 2," which new emotion takes over the control panel?', answer:'Anxiety' }
+  ], [
+    { q:'A 2014 funk-pop hit that spent 14 weeks at No. 1 in the US.', answer:'"Uptown Funk"', hint:'Mark Ronson featuring Bruno Mars' },
+    { q:'Whitney Houston\'s 1992 hit from "The Bodyguard," originally written and recorded by Dolly Parton.', answer:'"I Will Always Love You"', hint:'Whitney Houston' },
+    { q:'A 1994 Christmas song that returns to the top of the charts nearly every December.', answer:'"All I Want for Christmas Is You"', hint:'Mariah Carey' },
+    { q:'A 1978 disco anthem about getting over a breakup and staying strong.', answer:'"I Will Survive"', hint:'Gloria Gaynor' },
+    { q:'A 2008 song about a king who lost his kingdom, with a title in Spanish meaning "long live life."', answer:'"Viva la Vida"', hint:'Coldplay' }
+  ], [
+    { q:'Where did Moses flee after killing the Egyptian?', answer:'Midian', hint:'Exodus 2' },
+    { q:'What does Exodus 3 call the mountain of God where Moses saw the burning bush?', answer:'Horeb', hint:'Exodus 3' },
+    { q:'Which plague was the first where God set apart the land of Goshen so it was not affected?', answer:'Flies (the fourth plague)', hint:'Exodus 8' },
+    { q:'How many chosen chariots did Pharaoh take to chase the Israelites?', answer:'600', hint:'Exodus 14' },
+    { q:'What two decorations alternated along the hem of the high priest\'s robe?', answer:'Golden bells and pomegranates', hint:'Exodus 28' }
+  ], [
+    { q:'1,000 − 613', answer:'387' },
+    { q:'24 × 25', answer:'600' },
+    { q:'729 ÷ 9', answer:'81' },
+    { q:'65% of 80', answer:'52' },
+    { q:'45²', answer:'2,025' }
+  ], [
+    { title:'Jumping Jacks', desc:'Most jumping jacks in 60 seconds. 70 or more to score.', timer:60 },
+    { title:'Flamingo Grab', desc:'Standing on one leg, pick a gift up off the floor and stand back up without your other foot touching down.', timer:null },
+    { title:'Leg Raise Hold', desc:'Lie on your back and hold your heels 6 inches off the floor. Beat 45 seconds to score.', timer:'up' },
+    { title:'Plank Up-Downs', desc:'Go from forearm plank to high plank and back. 15 or more in 30 seconds to score.', timer:30 },
+    { title:'Wall Sit Face-off', desc:'Two players wall sit side by side. The last one still sitting scores.', timer:'up' }
+  ]),
+
+  nonDC(16, [
+    { q:'What is the name of the coffee shop in "Friends"?', answer:'Central Perk' },
+    { q:'What is the name of Woody\'s horse in "Toy Story 2"?', answer:'Bullseye' },
+    { q:'Which actor plays Ken in "Barbie" (2023)?', answer:'Ryan Gosling' },
+    { q:'Which soccer club does Ted Lasso coach?', answer:'AFC Richmond' },
+    { q:'Which country won the 2022 FIFA World Cup?', answer:'Argentina' }
+  ], [
+    { q:'The song Dwayne Johnson sings as the demigod Maui in "Moana."', answer:'"You\'re Welcome"', hint:'Dwayne Johnson' },
+    { q:'A 2012 pop hit about meeting someone new and giving them your number.', answer:'"Call Me Maybe"', hint:'Carly Rae Jepsen' },
+    { q:'The 2018 duet from "A Star Is Born" that won the Oscar for Best Original Song.', answer:'"Shallow"', hint:'Lady Gaga and Bradley Cooper' },
+    { q:'A 1968 Beatles song written to comfort John Lennon\'s son Julian, ending with a long "na na na" singalong.', answer:'"Hey Jude"', hint:'The Beatles' },
+    { q:'A 1984 movie title song about a town that banned dancing.', answer:'"Footloose"', hint:'Kenny Loggins' }
+  ], [
+    { q:'What sign did God give Moses with his own hand?', answer:'His hand turned leprous, white as snow, then was restored', hint:'Exodus 4' },
+    { q:'What did Aaron\'s staff do to the magicians\' staffs after they all became snakes?', answer:'It swallowed them', hint:'Exodus 7' },
+    { q:'What plant were the Israelites told to use to put the lamb\'s blood on their doorposts?', answer:'Hyssop', hint:'Exodus 12' },
+    { q:'How did God slow down the Egyptian chariots in the sea?', answer:'He clogged (or took off) their chariot wheels', hint:'Exodus 14' },
+    { q:'In which month after leaving Egypt did the Israelites arrive at the Wilderness of Sinai?', answer:'The third month', hint:'Exodus 19' }
+  ], [
+    { q:'356 + 489', answer:'845' },
+    { q:'12 × 13 × 2', answer:'312' },
+    { q:'2⁵ + 3⁴', answer:'113' },
+    { q:'75% of 96', answer:'72' },
+    { q:'47 × 53', answer:'2,491' }
+  ], [
+    { title:'Skater Hops', desc:'Hop side to side, landing on one foot each time. 30 or more in 30 seconds to score.', timer:30 },
+    { title:'Hop Across', desc:'Hop on one foot across the room and back without switching feet.', timer:null },
+    { title:'Side Plank', desc:'Hold a side plank for 30 seconds on each side to score.', timer:'up' },
+    { title:'Inchworms', desc:'Walk your hands out to a plank and back, standing up each time. 10 or more in 45 seconds to score.', timer:45 },
+    { title:'Pushup Marathon', desc:'Most pushups in 60 seconds. 35 or more to score.', timer:60 }
+  ]),
+
+  nonDC(17, [
+    { q:'What is the name of SpongeBob\'s job at the Krusty Krab?', answer:'Fry cook' },
+    { q:'What is the name of Jack Sparrow\'s ship in "Pirates of the Caribbean"?', answer:'The Black Pearl' },
+    { q:'Which actor plays Spider-Man in the Marvel Cinematic Universe films starting in 2016?', answer:'Tom Holland' },
+    { q:'What is the best-selling video game of all time?', answer:'Minecraft' },
+    { q:'Which athlete holds the record for the most Olympic gold medals, with 23?', answer:'Michael Phelps' }
+  ], [
+    { q:'A 2015 comeback single named after a one-word greeting, with a music video featuring a flip phone.', answer:'"Hello"', hint:'Adele' },
+    { q:'The 2001 song by Smash Mouth that plays at the start of "Shrek."', answer:'"All Star"', hint:'Smash Mouth' },
+    { q:'A 1984 holiday song about giving your heart away and getting it back the next day.', answer:'"Last Christmas"', hint:'Wham!' },
+    { q:'A 2011 breakup song with a music video where the singers are slowly painted into the background.', answer:'"Somebody That I Used to Know"', hint:'Gotye featuring Kimbra' },
+    { q:'The 1982 song Michael Jackson performed when he first did the moonwalk on TV, at Motown 25 in 1983.', answer:'"Billie Jean"', hint:'Michael Jackson' }
+  ], [
+    { q:'What did Pharaoh command to be done with every Hebrew baby boy?', answer:'Throw him into the Nile', hint:'Exodus 1' },
+    { q:'Who did Pharaoh\'s daughter unknowingly hire to nurse baby Moses?', answer:'His own mother', hint:'Exodus 2' },
+    { q:'What day of the month was the Passover lamb chosen, and what day was it killed?', answer:'Chosen on the 10th, killed on the 14th', hint:'Exodus 12' },
+    { q:'After the golden calf, which tribe rallied to Moses\' side?', answer:'The Levites', hint:'Exodus 32' },
+    { q:'For how long did the Israelites eat manna?', answer:'40 years, until they reached the border of Canaan', hint:'Exodus 16' }
+  ], [
+    { q:'803 − 397', answer:'406' },
+    { q:'16 × 25', answer:'400' },
+    { q:'1,008 ÷ 12', answer:'84' },
+    { q:'18% of 450', answer:'81' },
+    { q:'38²', answer:'1,444' }
+  ], [
+    { title:'Spin and Walk', desc:'Spin around 10 times, then walk a straight line across the room.', timer:null },
+    { title:'Squat Sprint', desc:'Most squats in 30 seconds. 30 or more to score.', timer:30 },
+    { title:'Superman Hold', desc:'Lie face down and lift your arms and legs off the floor. Beat 60 seconds to score.', timer:'up' },
+    { title:'No-Hands Stand', desc:'Sit cross-legged on the floor and stand up without using your hands or knees. Do it 3 times before time runs out.', timer:20 },
+    { title:'Weighted Plank', desc:'Hold a plank with a wrapped gift balanced on your back. Beat 60 seconds without dropping it.', timer:'up' }
+  ]),
+
+  nonDC(18, [
+    { q:'What is the name of the bear in "The Jungle Book"?', answer:'Baloo' },
+    { q:'What is the name of the sport played on broomsticks in "Harry Potter"?', answer:'Quidditch' },
+    { q:'In "The Hunger Games," which district is Katniss Everdeen from?', answer:'District 12' },
+    { q:'What is the first game played in "Squid Game"?', answer:'Red Light, Green Light' },
+    { q:'What is the real first name of the rapper Drake?', answer:'Aubrey' }
+  ], [
+    { q:'A 2019 synth-pop song that Billboard later named its top Hot 100 song of all time.', answer:'"Blinding Lights"', hint:'The Weeknd' },
+    { q:'A 2017 hit about falling for someone\'s figure, over a marimba-like beat.', answer:'"Shape of You"', hint:'Ed Sheeran' },
+    { q:'A 1976 hit about a 17-year-old who owns the dance floor.', answer:'"Dancing Queen"', hint:'ABBA' },
+    { q:'A 1984 song with a Hebrew word of praise as its title, later covered in "Shrek."', answer:'"Hallelujah"', hint:'Leonard Cohen' },
+    { q:'A 2017 song from "The Greatest Showman" about being brave and proud of who you are.', answer:'"This Is Me"', hint:'Keala Settle' }
+  ], [
+    { q:'What did the manna taste like?', answer:'Like wafers made with honey', hint:'Exodus 16' },
+    { q:'What happened to manna that people saved overnight on a normal day?', answer:'It bred worms and stank', hint:'Exodus 16' },
+    { q:'Who held up Moses\' hands during the battle with Amalek?', answer:'Aaron and Hur', hint:'Exodus 17' },
+    { q:'Jethro told Moses to appoint judges over groups of what sizes?', answer:'Thousands, hundreds, fifties and tens', hint:'Exodus 18' },
+    { q:'What excuse did Aaron give Moses for the golden calf?', answer:'He threw the gold into the fire and "out came this calf"', hint:'Exodus 32' }
+  ], [
+    { q:'99 + 99 + 99 + 99', answer:'396' },
+    { q:'22 × 27', answer:'594' },
+    { q:'625 ÷ 25 + 75', answer:'100' },
+    { q:'One third of three quarters of 96', answer:'24' },
+    { q:'64 × 66', answer:'4,224' }
+  ], [
+    { title:'Trash Can Three-Pointer', desc:'Crumple a sheet of paper and toss it into a bin from 10 feet away. Make 3 of 5 to score.', timer:null },
+    { title:'Tuck Jumps', desc:'Jump and bring your knees to your chest. 15 or more in 30 seconds to score.', timer:30 },
+    { title:'Gift Overhead Squat', desc:'Hold a wrapped gift overhead in a deep squat. Beat 30 seconds to score.', timer:'up' },
+    { title:'Wheelbarrow Race', desc:'With a partner holding your ankles, walk on your hands across the room and back.', timer:null },
+    { title:'Pistol Squat', desc:'Do one full single-leg squat on each leg with no support.', timer:null }
+  ]),
+
+  nonDC(19, [
+    { q:'What is the name of Batman\'s home city?', answer:'Gotham City' },
+    { q:'What is the name of Thor\'s hammer?', answer:'Mjolnir' },
+    { q:'Which Disney princess has a pet tiger named Rajah?', answer:'Jasmine' },
+    { q:'In "Mean Girls," what color do they wear on Wednesdays?', answer:'Pink' },
+    { q:'What year did Disney+ launch in the United States?', answer:'2019' }
+  ], [
+    { q:'A 2009 party anthem about knowing tonight is going to be a good night.', answer:'"I Gotta Feeling"', hint:'The Black Eyed Peas' },
+    { q:'A 2013 viral comedy song that asks what sound a certain forest animal makes.', answer:'"The Fox (What Does the Fox Say?)"', hint:'Ylvis' },
+    { q:'The opening song of "The Lion King" (1994), sung as baby Simba is presented to the animals.', answer:'"Circle of Life"', hint:'Elton John and Tim Rice wrote it' },
+    { q:'A 2020 song from a South Korean group that was their first all-English single and first Billboard No. 1.', answer:'"Dynamite"', hint:'BTS' },
+    { q:'A 2022 synth-pop hit that opens with the voice of the singer\'s goddaughter.', answer:'"As It Was"', hint:'Harry Styles' }
+  ], [
+    { q:'What reason did Pharaoh\'s daughter give for the name Moses?', answer:'"Because I drew him out of the water"', hint:'Exodus 2' },
+    { q:'Who circumcised Moses\' son at a lodging place on the way back to Egypt?', answer:'Zipporah, his wife', hint:'Exodus 4' },
+    { q:'Which commandment is the only one with a promise attached?', answer:'Honor your father and mother (that your days may be long)', hint:'Exodus 20' },
+    { q:'Who, besides Moses, went up the mountain and saw the God of Israel?', answer:'Aaron, Nadab, Abihu and 70 elders of Israel', hint:'Exodus 24' },
+    { q:'Why did Moses have to tell the people to stop bringing offerings for the tabernacle?', answer:'They had brought more than enough', hint:'Exodus 36' }
+  ], [
+    { q:'1,234 + 4,321', answer:'5,555' },
+    { q:'36 × 11', answer:'396' },
+    { q:'0.25 × 0.4', answer:'0.1' },
+    { q:'120% of 85', answer:'102' },
+    { q:'57²', answer:'3,249' }
+  ], [
+    { title:'Duck Walk', desc:'Squat low and waddle across the room and back without standing up.', timer:null },
+    { title:'Pushup Clap', desc:'Do 5 clapping pushups in a row.', timer:null },
+    { title:'Plank Shoulder Taps', desc:'From a pushup position, tap opposite shoulders. 40 or more in 30 seconds to score.', timer:30 },
+    { title:'Wall Handstand', desc:'Kick up into a handstand against a wall and hold for 20 seconds. Clear the space first.', timer:'up' },
+    { title:'Arm Wrestle Gauntlet', desc:'Beat three opponents in a row.', timer:null }
+  ]),
+
+  nonDC(20, [
+    { q:'What is the name of the dog in "The Wizard of Oz"?', answer:'Toto' },
+    { q:'Which TV chef is famous for yelling at contestants on "Hell\'s Kitchen"?', answer:'Gordon Ramsay' },
+    { q:'Lady Gaga\'s real first name is Stefani. What is her last name?', answer:'Germanotta' },
+    { q:'Who is the lead singer of Coldplay?', answer:'Chris Martin' },
+    { q:'What year did "Friends" first air?', answer:'1994' }
+  ], [
+    { q:'Sabrina Carpenter\'s 2024 summer hit named after a coffee drink.', answer:'"Espresso"', hint:'Sabrina Carpenter' },
+    { q:'A 2009 electropop song about ten million fireflies keeping the singer awake.', answer:'"Fireflies"', hint:'Owl City' },
+    { q:'A 2019 song that blew up on TikTok about a monkey dancing for an audience.', answer:'"Dance Monkey"', hint:'Tones and I' },
+    { q:'The children\'s song that became the most viewed YouTube video of all time in 2020.', answer:'"Baby Shark Dance"', hint:'Pinkfong' },
+    { q:'A 1971 song asking listeners to picture a world without countries or possessions.', answer:'"Imagine"', hint:'John Lennon' }
+  ], [
+    { q:'What was the baby Moses\' basket made of and sealed with?', answer:'Papyrus (bulrushes), sealed with bitumen and pitch', hint:'Exodus 2' },
+    { q:'What did God say His name is when Moses asked at the burning bush?', answer:'"I AM WHO I AM"', hint:'Exodus 3' },
+    { q:'About how many men on foot left Egypt, besides women and children?', answer:'About 600,000', hint:'Exodus 12' },
+    { q:'What did Moses do with the golden calf after he destroyed it?', answer:'Ground it to powder, scattered it on water and made the people drink it', hint:'Exodus 32' },
+    { q:'When Moses asked to see God\'s glory, where did God put him and what did Moses see?', answer:'In a cleft of the rock, and he saw God\'s back', hint:'Exodus 33' }
+  ], [
+    { q:'2,000 − 1,278', answer:'722' },
+    { q:'33 × 34', answer:'1,122' },
+    { q:'√196 + √225', answer:'29' },
+    { q:'45% of 220', answer:'99' },
+    { q:'78 × 82', answer:'6,396' }
+  ], [
+    { title:'Ankle Grab Walk', desc:'Hold your ankles and walk across the room and back without letting go.', timer:null },
+    { title:'Burpee Ladder', desc:'Most burpees in 60 seconds. 20 or more to score.', timer:60 },
+    { title:'Squat Hold Face-off', desc:'Two players hold a deep squat side by side. The last one still holding scores.', timer:'up' },
+    { title:'Piggyback Relay', desc:'Carry a teammate piggyback across the room and back. Swap and do it again.', timer:null },
+    { title:'Three-Minute Plank', desc:'Hold a plank for the full 3 minutes to score.', timer:180 }
+  ])
 ];
 // ====================================
 
@@ -347,6 +678,7 @@ function cats() { return VERSIONS[state.version].cats; }
 function renderBoard() {
   const b = $('board');
   b.innerHTML = '';
+  b.style.setProperty('--cols', cats().length);
   // One column per category (header + 5 tiles), so tiles stay under their category when columns wrap
   cats().forEach(c => {
     const col = document.createElement('div');
@@ -359,7 +691,6 @@ function renderBoard() {
       const key = 'v' + state.version + '-' + c.id + '-' + r;
       const t = document.createElement('div');
       t.className = 'tile' + (state.used[key] ? ' used' : '');
-      t.textContent = c.items[r].pts;
       t.onclick = () => openTile(c, r);
       col.appendChild(t);
     }
@@ -373,10 +704,11 @@ function openTile(cat, r) {
   const item = cat.items[r];
   const key = 'v' + state.version + '-' + cat.id + '-' + r;
   const card = $('card');
-  let body = '<div class="cat">' + cat.icon + ' ' + cat.name + '</div><div class="pts">' + item.pts + ' points</div>';
+  let body = '<div class="cat">' + cat.icon + ' ' + cat.name + '</div>';
   let buttons = '';
 
-  if (cat.id === 'books') {
+  const kind = cat.type || cat.id;
+  if (kind === 'books') {
     if (!scrambles[key]) scrambles[key] = scramble(item.answer);
     body += '<div class="scramble">' + scrambles[key] + '</div>';
     body += '<div class="blurb hint" id="hint">' + item.blurb + '</div>';
@@ -387,7 +719,17 @@ function openTile(cat, r) {
     if (item.hint) body += '<div class="blurb hint" id="hint">' + item.hint + '</div>';
     body += '<div class="answer" id="ans">' + item.answer + '</div>';
     buttons = (item.hint ? '<button class="btn" id="hintBtn">Show hint</button>' : '') + '<button class="btn" id="reveal">Reveal answer</button>';
-  } else if (cat.id === 'strength') {
+  } else if (kind === 'qa') {
+    body += cat.big ? '<div class="bigq">' + item.q + '</div>' : '<div class="blurb"><b>' + item.q + '</b></div>';
+    if (cat.prompt) body += '<div>' + cat.prompt + '</div>';
+    if (cat.timer) {
+      body += '<div class="timer" id="timer">' + fmt(cat.timer) + '</div>';
+      buttons = '<button class="btn" id="timerBtn">Start timer</button>';
+    }
+    if (item.hint) { body += '<div class="blurb hint" id="hint">' + item.hint + '</div>'; buttons += '<button class="btn" id="hintBtn">Show hint</button>'; }
+    body += '<div class="answer" id="ans">' + item.answer + '</div>';
+    buttons += '<button class="btn" id="reveal">Reveal answer</button>';
+  } else if (kind === 'strength') {
     body += '<div class="blurb"><b>' + item.title + '</b><br>' + item.desc + '</div>';
     if (item.timer !== null) {
       body += '<div class="timer" id="timer">' + (item.timer === 'up' ? '0:00' : fmt(item.timer)) + '</div>';
@@ -404,7 +746,7 @@ function openTile(cat, r) {
 
   if ($('hintBtn')) $('hintBtn').onclick = () => { $('hint').classList.add('show'); $('hintBtn').style.display = 'none'; };
   if ($('reveal')) $('reveal').onclick = () => { $('ans').classList.add('show'); $('reveal').style.display = 'none'; };
-  if ($('timerBtn')) setupTimer(item.timer);
+  if ($('timerBtn')) setupTimer(kind === 'qa' ? cat.timer : item.timer);
   $('putBack').onclick = closeModal;
   $('done').onclick = () => { state.used[key] = true; save(); closeModal(); renderBoard(); };
   $('overlay').classList.add('show');
