@@ -706,6 +706,7 @@ function renderBoard() {
       const key = 'v' + state.version + '-' + c.id + '-' + r;
       const t = document.createElement('div');
       t.className = 'tile' + (state.used[key] ? ' used' : '');
+      t.textContent = (r + 1) * 100;
       t.onclick = () => openTile(c, r);
       col.appendChild(t);
     }

@@ -24,7 +24,7 @@ The Non-DC sets (Sets 11 to 20) use five categories with medium and hard questio
 | Fast Math | Mental math with a 15-second countdown. |
 | Physical Challenges | One-on-one balance, strength and race challenges between the stealer and the defender, with a stopwatch for holds. |
 
-Each category has five blank tiles that get harder from top to bottom. There are no point values, so the host decides how to score.
+Each category has five tiles worth 100 to 500 that get harder from top to bottom.
 
 ## Features
 
