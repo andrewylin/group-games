@@ -52,6 +52,7 @@
   .emoji { font-size:4rem; margin:14px 0; line-height:1.3; }
   .answer { display:none; font-size:1.8rem; font-weight:bold; color: var(--red); margin:12px 0; }
   .answer.show { display:block; }
+  .answer .detail { font-size:1.05rem; font-weight:normal; color:#333; line-height:1.5; margin-top:10px; }
   .actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
   .timer { font-size:3.4rem; font-weight:bold; font-variant-numeric: tabular-nums; margin:10px 0; color: var(--green); }
   @media (max-width: 700px) { .board { grid-template-columns: repeat(2, 1fr); row-gap:8px; } .col:nth-child(n+3) { margin-top:16px; } .tile { min-height:64px; } h1 { padding:0; font-size:1.5rem; margin-top:44px; } }
@@ -95,18 +96,18 @@ const VERSIONS = [
       { answer:'Obadiah',  blurb:'The shortest book in the Old Testament, just one chapter, a prophecy against Edom.' }
     ]},
     { id:'exodus', name:'Exodus in Emojis', icon:'🌊', items:[
-      { emoji:'👶🧺🌊👸',        answer:'Baby Moses is placed in a basket on the Nile and found by Pharaoh\'s daughter' },
-      { emoji:'🔥🌿👞🗣️',       answer:'Moses and the burning bush' },
-      { emoji:'🩸🐸🦟🦗⚡',      answer:'The plagues of Egypt' },
-      { emoji:'🐑🩸🚪😇',        answer:'The first Passover (lamb\'s blood on the doorposts)' },
-      { emoji:'🏃‍♂️🌊↔️🏃‍♀️🐎💥', answer:'Crossing the Red Sea' }
+      { emoji:'👶🧺🌊👸',        answer:'Baby Moses in a basket on the Nile', detail:'His mother hides him for three months, then places him in a basket of bulrushes coated with tar and pitch among the reeds by the Nile. Pharaoh\'s daughter finds him while bathing, and his sister arranges for his own mother to nurse him (Exodus 2).' },
+      { emoji:'🔥🌿👞🗣️',       answer:'Moses and the burning bush', detail:'While keeping the flock of his father-in-law Jethro at Horeb, the mountain of God, Moses sees a bush that burns but is not consumed. God calls to him from the bush, tells him to take off his sandals because he is standing on holy ground, and sends him to bring Israel out of Egypt (Exodus 3).' },
+      { emoji:'🩸🐸🦟🦗⚡',      answer:'The plagues of Egypt', detail:'Ten plagues: the Nile turned to blood, frogs, gnats, flies, death of the livestock, boils, hail mixed with fire, locusts, three days of darkness, and the death of every firstborn in Egypt (Exodus 7 to 12).' },
+      { emoji:'🐑🩸🚪😇',        answer:'The first Passover', detail:'Each household killed an unblemished, one-year-old male lamb or goat at twilight on the 14th day of the first month, put its blood on the two doorposts and the lintel of the house, and ate it roasted with unleavened bread and bitter herbs. The Lord passed over the houses marked with blood (Exodus 12).' },
+      { emoji:'🏃‍♂️🌊↔️🏃‍♀️🐎💥', answer:'Crossing the Red Sea', detail:'Moses stretches out his hand over the sea, and the Lord drives it back with a strong east wind all night, so Israel walks through on dry ground with walls of water on each side. When Pharaoh\'s chariots and horsemen follow, the waters return and cover them (Exodus 14).' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Wall Sit',      desc:'Back against the wall, knees at 90 degrees. Hold as long as you can. Beat 30 seconds to score.', timer:'up' },
-      { title:'Pushup Sprint', desc:'Most pushups in 30 seconds. 15 or more to score.', timer:30 },
-      { title:'Plank Hold',    desc:'Hold a plank as long as you can. 60 seconds to score.', timer:'up' },
-      { title:'Gift Hold',     desc:'Hold the heaviest wrapped gift straight out in front of you for 45 seconds.', timer:45 },
-      { title:'Arm Wrestle',   desc:'Challenge anyone in the room. Win the match to score.', timer:null }
+      { title:'Wall Sit', desc:'Both players wall sit side by side, knees at 90 degrees. The last one still sitting wins.', timer:'up' },
+      { title:'Pushup Duel', desc:'Both players do pushups side by side without resting. Whoever does more wins.', timer:null },
+      { title:'Plank Hold', desc:'Both players plank side by side. The last one still holding wins.', timer:'up' },
+      { title:'Gift Hold', desc:'Each player holds a wrapped gift straight out in front with both arms. The last one still holding it up wins.', timer:'up' },
+      { title:'Arm Wrestle', desc:'Arm wrestle each other. Win the match to win.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -120,18 +121,18 @@ const VERSIONS = [
       { answer:'Lamentations', blurb:'Poetic songs of grief over the destruction of Jerusalem, traditionally credited to Jeremiah.' }
     ]},
     { id:'exodus', name:'Exodus in Emojis', icon:'🌊', items:[
-      { emoji:'🪄🐍🧔',          answer:'Moses\' staff turns into a snake' },
-      { emoji:'🍞☁️🐦🏜️',        answer:'Manna and quail provided in the wilderness' },
-      { emoji:'🪨💧🏜️😮‍💨',      answer:'Water from the rock' },
-      { emoji:'🙌🧓⚔️🏔️',        answer:'Aaron and Hur hold up Moses\' arms during the battle with Amalek' },
-      { emoji:'🐮✨🔥📜💥',      answer:'The golden calf and Moses breaking the tablets' }
+      { emoji:'🪄🐍🧔',          answer:'Moses\' staff turns into a snake', detail:'At the burning bush, God has Moses throw his staff on the ground and it becomes a serpent; when Moses grabs it by the tail it becomes a staff again. Later, Aaron\'s staff becomes a serpent before Pharaoh and swallows the staffs of Pharaoh\'s magicians (Exodus 4 and 7).' },
+      { emoji:'🍞☁️🐦🏜️',        answer:'Manna and quail in the wilderness', detail:'In the Wilderness of Sin the people grumble for food. God sends quail in the evening and manna in the morning, a fine flake like coriander seed that tasted like wafers made with honey. Each person gathers an omer a day, and a double portion on the sixth day for the Sabbath (Exodus 16).' },
+      { emoji:'🪨💧🏜️😮‍💨',      answer:'Water from the rock', detail:'At Rephidim there is no water and the people quarrel with Moses. God tells him to strike the rock at Horeb with his staff, and water comes out for the people to drink. Moses names the place Massah and Meribah (Exodus 17).' },
+      { emoji:'🙌🧓⚔️🏔️',        answer:'Aaron and Hur hold up Moses\' arms', detail:'Joshua fights Amalek at Rephidim while Moses holds up the staff of God on the hilltop. Israel prevails while his hands are raised, so when he grows tired, Aaron and Hur sit him on a stone and hold up his hands, one on each side, until sunset (Exodus 17).' },
+      { emoji:'🐮✨🔥📜💥',      answer:'The golden calf and the broken tablets', detail:'While Moses is on Mount Sinai, Aaron melts the people\'s gold earrings into a golden calf. Moses comes down, sees the people dancing, and throws down the two stone tablets, breaking them at the foot of the mountain. He burns the calf, grinds it to powder, and makes the people drink it in water (Exodus 32).' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Squat Hold',     desc:'Hold a deep squat, thighs parallel to the floor. Beat 30 seconds to score.', timer:'up' },
-      { title:'Jumping Jacks',  desc:'Most jumping jacks in 30 seconds. 40 or more to score.', timer:30 },
-      { title:'Pushup Marathon', desc:'Most pushups in 60 seconds. 25 or more to score.', timer:60 },
-      { title:'Gift Carry',     desc:'Carry the two heaviest wrapped gifts across the room and back without setting them down.', timer:null },
-      { title:'Arm Wrestle',    desc:'Best of three against an opponent the host picks.', timer:null }
+      { title:'Squat Hold', desc:'Both players hold a deep squat side by side, thighs parallel to the floor. The last one still holding wins.', timer:'up' },
+      { title:'Jumping Jacks', desc:'Both players do jumping jacks side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Pushup Marathon', desc:'Both players do pushups side by side without resting. Whoever does more wins.', timer:null },
+      { title:'Gift Carry', desc:'Each player carries the two heaviest wrapped gifts they can and walks laps of the room side by side. The first to set a gift down loses.', timer:'up' },
+      { title:'Arm Wrestle', desc:'Arm wrestle each other, best of three.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -145,18 +146,18 @@ const VERSIONS = [
       { answer:'Ecclesiastes', blurb:'A Teacher reflects that everything under the sun is fleeting, yet there is a time for every purpose.' }
     ]},
     { id:'exodus', name:'Exodus in Emojis', icon:'🌊', items:[
-      { emoji:'🧱🌾🏗️😓',        answer:'The Israelites forced to make bricks without straw' },
-      { emoji:'👴👴👑🗣️✋',      answer:'Moses and Aaron ask Pharaoh to let the people go' },
-      { emoji:'🏔️☁️⚡📜',        answer:'The Ten Commandments at Mount Sinai' },
-      { emoji:'☁️🔥🌙🚶‍♂️🚶‍♀️',  answer:'The pillar of cloud by day and fire by night' },
-      { emoji:'⛺🪙🧵✨',         answer:'Building the tabernacle' }
+      { emoji:'🧱🌾🏗️😓',        answer:'Bricks without straw', detail:'After Moses and Aaron first ask Pharaoh to let the people go, Pharaoh orders that the Israelites no longer be given straw. They must gather their own straw yet make the same number of bricks, and their Israelite foremen are beaten when they fall short (Exodus 5).' },
+      { emoji:'👴👴👑🗣️✋',      answer:'Moses and Aaron ask Pharaoh to let the people go', detail:'They tell Pharaoh, "Let my people go, that they may hold a feast to me in the wilderness." Pharaoh answers, "Who is the Lord, that I should obey his voice and let Israel go?" (Exodus 5).' },
+      { emoji:'🏔️☁️⚡📜',        answer:'The Ten Commandments at Mount Sinai', detail:'On the third day there is thunder, lightning, a thick cloud, and a very loud trumpet blast, and the whole mountain smokes and trembles. God speaks the Ten Commandments and later gives Moses two tablets of stone written with the finger of God (Exodus 19, 20 and 31).' },
+      { emoji:'☁️🔥🌙🚶‍♂️🚶‍♀️',  answer:'The pillar of cloud and the pillar of fire', detail:'The Lord goes before Israel in a pillar of cloud by day to lead the way and a pillar of fire by night to give them light, so they can travel by day and by night. Neither pillar leaves its place in front of the people (Exodus 13).' },
+      { emoji:'⛺🪙🧵✨',         answer:'Building the tabernacle', detail:'The people bring so many freewill offerings of gold, silver, bronze, yarn and fine linen that Moses has to tell them to stop. Bezalel and Oholiab lead the skilled workers, and the tabernacle is set up on the first day of the first month of the second year (Exodus 35 to 40).' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Plank Hold',   desc:'Hold a plank. Beat 30 seconds to score.', timer:'up' },
-      { title:'Lunge Sprint', desc:'Most alternating lunges in 30 seconds. 25 or more to score.', timer:30 },
-      { title:'Burpee Blitz', desc:'Most burpees in 30 seconds. 10 or more to score.', timer:30 },
-      { title:'Superman Hold', desc:'Lie face down, lift arms and legs off the floor. Beat 45 seconds to score.', timer:'up' },
-      { title:'Arm Wrestle Gauntlet', desc:'Beat two opponents in a row.', timer:null }
+      { title:'Plank Hold', desc:'Both players plank side by side. The last one still holding wins.', timer:'up' },
+      { title:'Lunge Duel', desc:'Both players do alternating lunges side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Burpee Blitz', desc:'Both players do burpees side by side without resting. Whoever does more wins.', timer:null },
+      { title:'Superman Hold', desc:'Both players lie face down and lift their arms and legs off the floor. The last one still holding wins.', timer:'up' },
+      { title:'Lefty-Righty Arm Wrestle', desc:'Arm wrestle once with right hands and once with left hands. If it is tied 1-1, break the tie with right hands.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -177,11 +178,11 @@ const VERSIONS = [
       { emoji:'😴🪨🪜👼', answer:'Jacob\'s dream of a ladder to heaven', hint:'Book of Genesis' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Balance Test', desc:'Stand on one foot with your eyes closed. Beat 20 seconds to score.', timer:'up' },
-      { title:'High Knees', desc:'Most high knees in 20 seconds. 30 or more to score.', timer:20 },
-      { title:'Wall Sit', desc:'Back against the wall, knees at 90 degrees. Beat 60 seconds to score.', timer:'up' },
-      { title:'Pushup Ladder', desc:'Do 1 pushup, then 2, then 3, then 4, then 5 (15 total) before time runs out.', timer:60 },
-      { title:'Thumb Wrestle', desc:'Best of three against an opponent the host picks.', timer:null }
+      { title:'Balance Test', desc:'Both players stand on one foot with their eyes closed. The last one still balancing wins.', timer:'up' },
+      { title:'High Knees', desc:'Both players do high knees side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Wall Sit', desc:'Both players wall sit side by side, knees at 90 degrees. The last one still sitting wins.', timer:'up' },
+      { title:'Pushup Ladder', desc:'Both players go side by side: 1 pushup, stand up, 2 pushups, stand up, 3, and so on. Whoever completes the higher rung wins.', timer:null },
+      { title:'Thumb Wrestle', desc:'Thumb wrestle each other, best of three.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -202,11 +203,11 @@ const VERSIONS = [
       { emoji:'👑🍷✋🧱😱', answer:'The handwriting on the wall at Belshazzar\'s feast', hint:'Book of Daniel' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Toe Touch Hold', desc:'Touch your toes with straight legs and hold. Beat 30 seconds to score.', timer:'up' },
-      { title:'Squat Sprint', desc:'Most squats in 30 seconds. 20 or more to score.', timer:30 },
-      { title:'Side Plank', desc:'Hold a side plank. Beat 30 seconds to score.', timer:'up' },
-      { title:'Gift Tower', desc:'Stack wrapped gifts into a tower at least 5 high before time runs out. It has to stand for 3 seconds.', timer:45 },
-      { title:'Arm Wrestle', desc:'Best of three against the strongest volunteer in the room.', timer:null }
+      { title:'Toe Touch Hold', desc:'Both players touch their toes with straight legs and hold. The last one still holding wins.', timer:'up' },
+      { title:'Squat Duel', desc:'Both players do squats side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Side Plank', desc:'Both players hold a side plank facing each other. The last one still holding wins.', timer:'up' },
+      { title:'Gift Tower', desc:'Take turns stacking wrapped gifts into a tower, one gift per turn. Whoever adds the gift that knocks the tower over loses.', timer:null },
+      { title:'Arm Wrestle', desc:'Arm wrestle each other, best of three.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -227,11 +228,11 @@ const VERSIONS = [
       { emoji:'🌳🧗‍♂️💰👀', answer:'Zacchaeus the tax collector climbs a tree to see Jesus', hint:'Book of Luke' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Calf Raises', desc:'Most calf raises in 30 seconds. 30 or more to score.', timer:30 },
-      { title:'Plank Hold', desc:'Hold a plank. Beat 45 seconds to score.', timer:'up' },
-      { title:'Mountain Climbers', desc:'Most mountain climbers in 30 seconds. 40 or more to score.', timer:30 },
-      { title:'Chair Pose', desc:'Hold a squat with arms straight overhead, like sitting in an invisible chair. Beat 45 seconds to score.', timer:'up' },
-      { title:'Tug of War', desc:'Grab a partner and challenge another pair with a towel or scarf. Win to score.', timer:null }
+      { title:'Calf Raises', desc:'Both players do calf raises side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Plank Hold', desc:'Both players plank side by side. The last one still holding wins.', timer:'up' },
+      { title:'Mountain Climbers', desc:'Both players do mountain climbers side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Chair Pose', desc:'Both players hold a squat with arms straight overhead, like sitting in an invisible chair. The last one still holding wins.', timer:'up' },
+      { title:'Tug of War', desc:'Each player grabs one end of a towel or scarf. Pull your opponent over a line on the floor to win.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -252,11 +253,11 @@ const VERSIONS = [
       { emoji:'🤕🛣️🚶🚶🫴', answer:'The parable of the good Samaritan', hint:'Book of Luke' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Arm Circles', desc:'Hold your arms straight out to the sides and make small circles without dropping them.', timer:60 },
-      { title:'Star Jumps', desc:'Most star jumps in 30 seconds. 20 or more to score.', timer:30 },
-      { title:'Squat Hold', desc:'Hold a deep squat, thighs parallel to the floor. Beat 45 seconds to score.', timer:'up' },
-      { title:'Pushup Challenge', desc:'Most pushups in 45 seconds. 20 or more to score.', timer:45 },
-      { title:'Lefty Arm Wrestle', desc:'Arm wrestle using your non-dominant hand. Win to score.', timer:null }
+      { title:'Arm Circles', desc:'Both players hold their arms straight out to the sides and make small circles. The first to drop their arms loses.', timer:'up' },
+      { title:'Star Jumps', desc:'Both players do star jumps side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Squat Hold', desc:'Both players hold a deep squat side by side, thighs parallel to the floor. The last one still holding wins.', timer:'up' },
+      { title:'Pushup Challenge', desc:'Both players do pushups side by side without resting. Whoever does more wins.', timer:null },
+      { title:'Lefty Arm Wrestle', desc:'Arm wrestle each other using your non-dominant hands. Win the match to win.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -277,11 +278,11 @@ const VERSIONS = [
       { emoji:'⛓️🙏🎶🌍💥🚪', answer:'Paul and Silas sing in prison and an earthquake opens the doors', hint:'Book of Acts' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Hop Challenge', desc:'Hop on one foot without switching feet until time runs out.', timer:30 },
-      { title:'Sit-up Sprint', desc:'Most sit-ups in 30 seconds. 15 or more to score.', timer:30 },
-      { title:'Hollow Hold', desc:'Lie on your back and lift your shoulders and legs a few inches off the floor. Beat 30 seconds to score.', timer:'up' },
-      { title:'Gift Raise', desc:'Hold two wrapped gifts straight out to your sides at shoulder height until time runs out.', timer:30 },
-      { title:'Plank Face-off', desc:'Two players plank side by side. The last one still holding scores.', timer:'up' }
+      { title:'Hop Challenge', desc:'Both players hop on one foot without switching feet. The last one still hopping wins.', timer:'up' },
+      { title:'Sit-up Duel', desc:'Both players do sit-ups side by side without resting. Whoever does more wins.', timer:null },
+      { title:'Hollow Hold', desc:'Both players lie on their backs and lift their shoulders and legs a few inches off the floor. The last one still holding wins.', timer:'up' },
+      { title:'Gift Raise', desc:'Each player holds two wrapped gifts straight out to the sides at shoulder height. The last one still holding them up wins.', timer:'up' },
+      { title:'Plank Face-off', desc:'Both players plank side by side. The last one still holding wins.', timer:'up' }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -302,11 +303,11 @@ const VERSIONS = [
       { emoji:'🐑🧶💧☀️', answer:'Gideon tests God with a fleece', hint:'Book of Judges' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Jumping Jacks', desc:'Most jumping jacks in 20 seconds. 25 or more to score.', timer:20 },
-      { title:'Wall Sit', desc:'Back against the wall, knees at 90 degrees. Beat 45 seconds to score.', timer:'up' },
-      { title:'Burpee Challenge', desc:'Most burpees in 45 seconds. 12 or more to score.', timer:45 },
-      { title:'Lunge Hold', desc:'Hold a deep lunge with the back knee just off the floor. Beat 30 seconds to score.', timer:'up' },
-      { title:'Pushup Face-off', desc:'Two players do pushups side by side. Whoever does more before time runs out scores.', timer:60 }
+      { title:'Jumping Jacks', desc:'Both players do jumping jacks side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Wall Sit', desc:'Both players wall sit side by side, knees at 90 degrees. The last one still sitting wins.', timer:'up' },
+      { title:'Burpee Challenge', desc:'Both players do burpees side by side without resting. Whoever does more wins.', timer:null },
+      { title:'Lunge Hold', desc:'Both players hold a deep lunge with the back knee just off the floor. The last one still holding wins.', timer:'up' },
+      { title:'Pushup Face-off', desc:'Both players do pushups side by side without resting. Whoever does more wins.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -327,11 +328,11 @@ const VERSIONS = [
       { emoji:'👴🔥🐎🌪️', answer:'Elijah is taken up to heaven in a whirlwind with a chariot of fire', hint:'Book of 2 Kings' }
     ]},
     { id:'strength', name:'Strength', icon:'💪', items:[
-      { title:'Squat Sprint', desc:'Most squats in 20 seconds. 15 or more to score.', timer:20 },
-      { title:'Superman Hold', desc:'Lie face down and lift your arms and legs off the floor. Beat 30 seconds to score.', timer:'up' },
-      { title:'Plank Shoulder Taps', desc:'From a pushup position, tap opposite shoulders. Most taps in 30 seconds. 30 or more to score.', timer:30 },
-      { title:'Wall Sit Face-off', desc:'Two players wall sit side by side. The last one still sitting scores.', timer:'up' },
-      { title:'Arm Wrestle Gauntlet', desc:'Beat three opponents in a row.', timer:null }
+      { title:'Squat Duel', desc:'Both players do squats side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Superman Hold', desc:'Both players lie face down and lift their arms and legs off the floor. The last one still holding wins.', timer:'up' },
+      { title:'Plank Shoulder Taps', desc:'From a pushup position, both players tap opposite shoulders side by side without stopping. The last one still going wins.', timer:'up' },
+      { title:'Wall Sit Face-off', desc:'Both players wall sit side by side. The last one still sitting wins.', timer:'up' },
+      { title:'Arm Wrestle Showdown', desc:'Arm wrestle each other, best of five.', timer:null }
     ]},
     { id:'song', name:'Name That Song', icon:'🎵', items: SONG_ITEMS }
   ]},
@@ -361,11 +362,11 @@ const VERSIONS = [
     { q:'15% of 260', answer:'39' },
     { q:'23²', answer:'529' }
   ], [
-    { title:'Blind Flamingo', desc:'Stand on one foot with your eyes closed. Beat 20 seconds to score.', timer:'up' },
-    { title:'Squat Jumps', desc:'Most squat jumps in 30 seconds. 20 or more to score.', timer:30 },
-    { title:'Hollow Hold', desc:'Lie on your back and lift your shoulders and legs off the floor. Beat 40 seconds to score.', timer:'up' },
-    { title:'Bear Crawl', desc:'Bear crawl across the room and back, knees off the floor, before the timer runs out.', timer:30 },
-    { title:'Two-Minute Plank', desc:'Hold a plank for the full 2 minutes to score.', timer:120 }
+    { title:'Blind Flamingo', desc:'Both players stand on one foot with their eyes closed. The last one still balancing wins.', timer:'up' },
+    { title:'Squat Jumps', desc:'Both players do squat jumps side by side without stopping. The last one still going wins.', timer:'up' },
+    { title:'Hollow Hold', desc:'Both players lie on their backs and lift their shoulders and legs off the floor. The last one still holding wins.', timer:'up' },
+    { title:'Bear Crawl', desc:'Race each other: bear crawl across the room and back, knees off the floor. First one back wins.', timer:null },
+    { title:'Plank Showdown', desc:'Both players plank side by side. The last one still holding wins.', timer:'up' }
   ]),
 
   nonDC(12, [
@@ -393,11 +394,11 @@ const VERSIONS = [
     { q:'35% of 180', answer:'63' },
     { q:'37 × 43', answer:'1,591' }
   ], [
-    { title:'Pushup Sprint', desc:'Most pushups in 30 seconds. 20 or more to score.', timer:30 },
-    { title:'Crab Walk', desc:'Crab walk across the room and back without your bottom touching the floor.', timer:null },
-    { title:'Airplane Arms', desc:'Hold your arms straight out to the sides at shoulder height. Beat 2 minutes to score.', timer:'up' },
-    { title:'Broad Jump', desc:'From standing, jump forward farther than your own height. Two tries.', timer:null },
-    { title:'Plank Face-off', desc:'Two players plank side by side. The last one still holding scores.', timer:'up' }
+    { title:'Pushup Duel', desc:'Both players do pushups side by side without resting. Whoever does more wins.', timer:null },
+    { title:'Crab Walk', desc:'Race each other: crab walk across the room and back without your bottom touching the floor. First one back wins.', timer:null },
+    { title:'Airplane Arms', desc:'Both players hold their arms straight out to the sides at shoulder height. The first to drop their arms loses.', timer:'up' },
+    { title:'Broad Jump', desc:'From standing, each player jumps forward as far as they can. Two tries each. The longest jump wins.', timer:null },
+    { title:'Plank Face-off', desc:'Both players plank side by side. The last one still holding wins.', timer:'up' }
   ]),
 
   nonDC(13, [
@@ -425,11 +426,11 @@ const VERSIONS = [
     { q:'40% of 375', answer:'150' },
     { q:'31²', answer:'961' }
   ], [
-    { title:'Mountain Climbers', desc:'Most mountain climbers in 30 seconds, counting each knee. 40 or more to score.', timer:30 },
-    { title:'Gift on the Head', desc:'Balance a wrapped gift on your head and walk across the room and back without touching it.', timer:null },
-    { title:'Glute Bridge Hold', desc:'Lie on your back, feet flat, and lift your hips. Beat 75 seconds to score.', timer:'up' },
-    { title:'Burpee Blitz', desc:'Most burpees in 45 seconds. 15 or more to score.', timer:45 },
-    { title:'Single-Leg Wall Sit', desc:'Wall sit with one foot off the floor. Beat 30 seconds to score.', timer:'up' }
+    { title:'Mountain Climbers', desc:'Both players do mountain climbers side by side without stopping. The last one still going wins.', timer:'up' },
+    { title:'Gift on the Head', desc:'Race each other across the room and back with a wrapped gift balanced on your head, no hands. If it falls, put it back where it fell. First one back wins.', timer:null },
+    { title:'Glute Bridge Hold', desc:'Both players lie on their backs, feet flat, and lift their hips. The last one still holding wins.', timer:'up' },
+    { title:'Burpee Blitz', desc:'Both players do burpees side by side without resting. Whoever does more wins.', timer:null },
+    { title:'Single-Leg Wall Sit', desc:'Both players wall sit side by side with one foot off the floor. The last one still sitting wins.', timer:'up' }
   ]),
 
   nonDC(14, [
@@ -457,11 +458,11 @@ const VERSIONS = [
     { q:'12.5% of 640', answer:'80' },
     { q:'29 × 31', answer:'899' }
   ], [
-    { title:'Star Jumps', desc:'Most star jumps (arms and legs spread wide in the air) in 30 seconds. 20 or more to score.', timer:30 },
-    { title:'Sock Off', desc:'Take off both socks without using your hands.', timer:30 },
-    { title:'V-Sit Hold', desc:'Balance on your bottom with your legs and chest lifted in a V. Beat 30 seconds to score.', timer:'up' },
-    { title:'Lunge Walk', desc:'Walking lunges across the room and back without stopping.', timer:null },
-    { title:'Arm Wrestle Gauntlet', desc:'Beat two opponents in a row.', timer:null }
+    { title:'Star Jumps', desc:'Both players do star jumps (arms and legs spread wide in the air) side by side without stopping. The last one still going wins.', timer:'up' },
+    { title:'Sock Off', desc:'Race each other to take off both socks without using your hands. First one done wins.', timer:null },
+    { title:'V-Sit Hold', desc:'Both players balance on their bottoms with their legs and chest lifted in a V. The last one still holding wins.', timer:'up' },
+    { title:'Lunge Walk', desc:'Both players do walking lunges around the room side by side without stopping. The last one still going wins.', timer:'up' },
+    { title:'Arm Wrestle', desc:'Arm wrestle each other, best of three.', timer:null }
   ]),
 
   nonDC(15, [
@@ -489,11 +490,11 @@ const VERSIONS = [
     { q:'65% of 80', answer:'52' },
     { q:'45²', answer:'2,025' }
   ], [
-    { title:'Jumping Jacks', desc:'Most jumping jacks in 60 seconds. 70 or more to score.', timer:60 },
-    { title:'Flamingo Grab', desc:'Standing on one leg, pick a gift up off the floor and stand back up without your other foot touching down.', timer:null },
-    { title:'Leg Raise Hold', desc:'Lie on your back and hold your heels 6 inches off the floor. Beat 45 seconds to score.', timer:'up' },
-    { title:'Plank Up-Downs', desc:'Go from forearm plank to high plank and back. 15 or more in 30 seconds to score.', timer:30 },
-    { title:'Wall Sit Face-off', desc:'Two players wall sit side by side. The last one still sitting scores.', timer:'up' }
+    { title:'Jumping Jacks', desc:'Both players do jumping jacks side by side without stopping. The last one still going wins.', timer:'up' },
+    { title:'Flamingo Grab', desc:'Take turns: standing on one leg, pick a wrapped gift up off the floor and stand back up without your other foot touching down. Keep alternating until one player fails.', timer:null },
+    { title:'Leg Raise Hold', desc:'Both players lie on their backs and hold their heels 6 inches off the floor. The last one still holding wins.', timer:'up' },
+    { title:'Plank Up-Downs', desc:'Both players go from forearm plank to high plank and back, side by side without resting. Whoever does more wins.', timer:null },
+    { title:'Wall Sit Face-off', desc:'Both players wall sit side by side. The last one still sitting wins.', timer:'up' }
   ]),
 
   nonDC(16, [
@@ -521,11 +522,11 @@ const VERSIONS = [
     { q:'75% of 96', answer:'72' },
     { q:'47 × 53', answer:'2,491' }
   ], [
-    { title:'Skater Hops', desc:'Hop side to side, landing on one foot each time. 30 or more in 30 seconds to score.', timer:30 },
-    { title:'Hop Across', desc:'Hop on one foot across the room and back without switching feet.', timer:null },
-    { title:'Side Plank', desc:'Hold a side plank for 30 seconds on each side to score.', timer:'up' },
-    { title:'Inchworms', desc:'Walk your hands out to a plank and back, standing up each time. 10 or more in 45 seconds to score.', timer:45 },
-    { title:'Pushup Marathon', desc:'Most pushups in 60 seconds. 35 or more to score.', timer:60 }
+    { title:'Skater Hops', desc:'Both players hop side to side, landing on one foot each time, without stopping. The last one still going wins.', timer:'up' },
+    { title:'Hop Across', desc:'Race each other: hop on one foot across the room and back without switching feet. First one back wins.', timer:null },
+    { title:'Side Plank', desc:'Both players hold a side plank facing each other. The last one still holding wins.', timer:'up' },
+    { title:'Inchworms', desc:'Both players walk their hands out to a plank and back, standing up each time, side by side without resting. Whoever does more wins.', timer:null },
+    { title:'Pushup Marathon', desc:'Both players do pushups side by side without resting. Whoever does more wins.', timer:null }
   ]),
 
   nonDC(17, [
@@ -553,11 +554,11 @@ const VERSIONS = [
     { q:'18% of 450', answer:'81' },
     { q:'38²', answer:'1,444' }
   ], [
-    { title:'Spin and Walk', desc:'Spin around 10 times, then walk a straight line across the room.', timer:null },
-    { title:'Squat Sprint', desc:'Most squats in 30 seconds. 30 or more to score.', timer:30 },
-    { title:'Superman Hold', desc:'Lie face down and lift your arms and legs off the floor. Beat 60 seconds to score.', timer:'up' },
-    { title:'No-Hands Stand', desc:'Sit cross-legged on the floor and stand up without using your hands or knees. Do it 3 times before time runs out.', timer:20 },
-    { title:'Weighted Plank', desc:'Hold a plank with a wrapped gift balanced on your back. Beat 60 seconds without dropping it.', timer:'up' }
+    { title:'Spin and Walk', desc:'Both players spin around 10 times, then race straight across the room. First one across wins.', timer:null },
+    { title:'Squat Duel', desc:'Both players do squats side by side without stopping. The last one still going wins.', timer:'up' },
+    { title:'Superman Hold', desc:'Both players lie face down and lift their arms and legs off the floor. The last one still holding wins.', timer:'up' },
+    { title:'No-Hands Stand', desc:'Both players sit cross-legged and stand up without using hands or knees, then sit back down and repeat without resting. Whoever does more wins.', timer:null },
+    { title:'Weighted Plank', desc:'Both players plank side by side with a wrapped gift balanced on their backs. The last one holding without dropping the gift wins.', timer:'up' }
   ]),
 
   nonDC(18, [
@@ -585,11 +586,11 @@ const VERSIONS = [
     { q:'One third of three quarters of 96', answer:'24' },
     { q:'64 × 66', answer:'4,224' }
   ], [
-    { title:'Trash Can Three-Pointer', desc:'Crumple a sheet of paper and toss it into a bin from 10 feet away. Make 3 of 5 to score.', timer:null },
-    { title:'Tuck Jumps', desc:'Jump and bring your knees to your chest. 15 or more in 30 seconds to score.', timer:30 },
-    { title:'Gift Overhead Squat', desc:'Hold a wrapped gift overhead in a deep squat. Beat 30 seconds to score.', timer:'up' },
-    { title:'Wheelbarrow Race', desc:'With a partner holding your ankles, walk on your hands across the room and back.', timer:null },
-    { title:'Pistol Squat', desc:'Do one full single-leg squat on each leg with no support.', timer:null }
+    { title:'Trash Can Three-Pointer', desc:'Crumple a sheet of paper. Take turns tossing it into a bin from 10 feet away, 5 shots each. Most made wins, and a tie goes to sudden death.', timer:null },
+    { title:'Tuck Jumps', desc:'Both players jump and bring their knees to their chest, side by side without stopping. The last one still going wins.', timer:'up' },
+    { title:'Gift Overhead Squat', desc:'Both players hold a wrapped gift overhead in a deep squat. The last one still holding wins.', timer:'up' },
+    { title:'Toe Tag', desc:'Face each other and try to tap the top of your opponent\'s foot with your foot. First to 3 taps wins.', timer:null },
+    { title:'Pistol Squat', desc:'Take turns doing one full single-leg squat with no support, switching legs each turn. Keep alternating until one player cannot do one.', timer:null }
   ]),
 
   nonDC(19, [
@@ -617,11 +618,11 @@ const VERSIONS = [
     { q:'120% of 85', answer:'102' },
     { q:'57²', answer:'3,249' }
   ], [
-    { title:'Duck Walk', desc:'Squat low and waddle across the room and back without standing up.', timer:null },
-    { title:'Pushup Clap', desc:'Do 5 clapping pushups in a row.', timer:null },
-    { title:'Plank Shoulder Taps', desc:'From a pushup position, tap opposite shoulders. 40 or more in 30 seconds to score.', timer:30 },
-    { title:'Wall Handstand', desc:'Kick up into a handstand against a wall and hold for 20 seconds. Clear the space first.', timer:'up' },
-    { title:'Arm Wrestle Gauntlet', desc:'Beat three opponents in a row.', timer:null }
+    { title:'Duck Walk', desc:'Race each other: squat low and waddle across the room and back without standing up. First one back wins.', timer:null },
+    { title:'Pushup Clap', desc:'Both players do clapping pushups side by side without resting. Whoever does more wins.', timer:null },
+    { title:'Plank Shoulder Taps', desc:'From a pushup position, both players tap opposite shoulders side by side without stopping. The last one still going wins.', timer:'up' },
+    { title:'Wall Handstand', desc:'Both players kick up into a handstand against a wall, a safe distance apart. The last one still up wins. Clear the space first.', timer:'up' },
+    { title:'Arm Wrestle Showdown', desc:'Arm wrestle each other, best of five.', timer:null }
   ]),
 
   nonDC(20, [
@@ -649,11 +650,11 @@ const VERSIONS = [
     { q:'45% of 220', answer:'99' },
     { q:'78 × 82', answer:'6,396' }
   ], [
-    { title:'Ankle Grab Walk', desc:'Hold your ankles and walk across the room and back without letting go.', timer:null },
-    { title:'Burpee Ladder', desc:'Most burpees in 60 seconds. 20 or more to score.', timer:60 },
-    { title:'Squat Hold Face-off', desc:'Two players hold a deep squat side by side. The last one still holding scores.', timer:'up' },
-    { title:'Piggyback Relay', desc:'Carry a teammate piggyback across the room and back. Swap and do it again.', timer:null },
-    { title:'Three-Minute Plank', desc:'Hold a plank for the full 3 minutes to score.', timer:180 }
+    { title:'Ankle Grab Walk', desc:'Race each other: hold your ankles and walk across the room and back without letting go. First one back wins.', timer:null },
+    { title:'Burpee Ladder', desc:'Both players go side by side: 1 burpee, then 2, then 3, and so on without resting. Whoever completes the higher rung wins.', timer:null },
+    { title:'Squat Hold Face-off', desc:'Both players hold a deep squat side by side. The last one still holding wins.', timer:'up' },
+    { title:'Knee Tag', desc:'Face each other and try to tap your opponent\'s knees while protecting your own. First to 5 taps wins.', timer:null },
+    { title:'Plank Showdown', desc:'Both players plank side by side. The last one still holding wins.', timer:'up' }
   ])
 ];
 // ====================================
@@ -705,6 +706,7 @@ function renderBoard() {
       const key = 'v' + state.version + '-' + c.id + '-' + r;
       const t = document.createElement('div');
       t.className = 'tile' + (state.used[key] ? ' used' : '');
+      t.textContent = (r + 1) * 100;
       t.onclick = () => openTile(c, r);
       col.appendChild(t);
     }
@@ -731,7 +733,7 @@ function openTile(cat, r) {
   } else if (cat.id === 'exodus' || cat.id === 'stories') {
     body += '<div class="emoji">' + item.emoji + '</div><div>What ' + (cat.id === 'exodus' ? 'Exodus' : 'Bible') + ' story is this?</div>';
     if (item.hint) body += '<div class="blurb hint" id="hint">' + item.hint + '</div>';
-    body += '<div class="answer" id="ans">' + item.answer + '</div>';
+    body += '<div class="answer" id="ans">' + item.answer + (item.detail ? '<div class="detail">' + item.detail + '</div>' : '') + '</div>';
     buttons = (item.hint ? '<button class="btn" id="hintBtn">Show hint</button>' : '') + '<button class="btn" id="reveal">Reveal answer</button>';
   } else if (kind === 'qa') {
     body += cat.big ? '<div class="bigq">' + item.q + '</div>' : '<div class="blurb"><b>' + item.q + '</b></div>';
@@ -744,6 +746,7 @@ function openTile(cat, r) {
     body += '<div class="answer" id="ans">' + item.answer + '</div>';
     buttons += '<button class="btn" id="reveal">Reveal answer</button>';
   } else if (kind === 'strength') {
+    body += '<div>The stealer vs. the defender, head to head.</div>';
     body += '<div class="blurb"><b>' + item.title + '</b><br>' + item.desc + '</div>';
     if (item.timer !== null) {
       body += '<div class="timer" id="timer">' + (item.timer === 'up' ? '0:00' : fmt(item.timer)) + '</div>';
